@@ -1,0 +1,66 @@
+# Governance
+
+Panoptic is run by a single maintainer. This page says who can change what,
+who holds which credential, and how decisions are made.
+
+## Members and roles
+
+| Member | Role | Responsibilities |
+| --- | --- | --- |
+| [@AdCodicem](https://github.com/AdCodicem) | Maintainer, repository admin | Reviews and merges pull requests, approves releases, triages issues and vulnerability reports, owns the repository settings and the GitHub Apps |
+| Contributors | Anyone opening an issue, a discussion or a pull request | Follow [CONTRIBUTING](CONTRIBUTING.md), sign off their commits (DCO) |
+
+## Access to sensitive resources
+
+| Resource | Who has access |
+| --- | --- |
+| Repository administration, rulesets, settings | @AdCodicem (multi-factor authentication required) |
+| Renovate GitHub App `adcodicem-renovate`, ID 5953776 (dependency updates) | Owned by @AdCodicem; exempt from the `main-human-gates` ruleset; its key lives in the `AdCodicem/renovate` runner |
+| Private vulnerability reports and security advisories | @AdCodicem |
+
+No other person has write access. Access is reviewed when this page changes.
+
+The repository publishes nothing yet, so it has no `release` environment, no
+registry credential and no secret of its own. The release GitHub App
+`adcodicem-release` (ID 5993342, shared by the account's repositories) and the
+`release` environment are added to this table by the pull request that adds
+the release workflow, in milestone [M01](docs/milestones/M01.md).
+
+## Granting access
+
+Before anyone receives write access, admin rights, a reviewer role on an
+environment, or access to a secret, the maintainer reviews them: a history of
+accepted contributions, an account with multi-factor authentication, and a
+stated need. Access is granted at the lowest role that meets that need,
+recorded in the table above in the same pull request, and removed when it is
+no longer used. GitHub Apps follow the same rule: only the permissions they
+use, installed only on the repositories they serve.
+
+## Secrets and credentials
+
+- **Storage**: secrets live only in GitHub environment secrets limited to
+  `main`; never in repository secrets, files, issues or logs. gitleaks and
+  push protection refuse a commit that contains one.
+- **Access**: only the jobs that need a secret run in its environment, and no
+  job that installs or builds third-party code holds one.
+- **Preference**: no long-lived secret when an alternative exists (OIDC,
+  trusted publishing, short-lived GitHub App tokens minted per run).
+- **Rotation**: GitHub App private keys and API tokens are rotated every
+  12 months, and at once when a leak is suspected or a person with access
+  leaves: create the new key, update the environment secret, run the
+  workflow, then delete the old key.
+
+## Decisions
+
+The maintainer decides. Decisions that are hard to reverse are recorded as
+[decision records](docs/adr) and superseded by a new record, never edited.
+The scope of the product is in the [requirements](docs/requirements.md) and
+its order of delivery in the [roadmap](docs/roadmap.md). Proposals and
+questions are welcome in issues and Discussions.
+
+## Continuity
+
+The project has one maintainer and no second administrator. If the maintainer
+becomes unavailable, the Apache License 2.0 lets anyone fork the repository
+and continue the work; the documents in `docs/` are written so that a
+successor does not have to rediscover the reasoning.
