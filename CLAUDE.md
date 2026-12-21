@@ -1,0 +1,134 @@
+# CLAUDE.md
+
+Guidance for Claude Code in this repository. One rule per bullet: the fact or
+the instruction, then why in one clause, with exact names.
+
+## What this is
+
+Panoptic is a self-hosted platform that supervises a portfolio of software
+projects across a company and its subsidiaries: architecture, technologies,
+licenses, code quality and security, with policies, dashboards and per-user
+access rights. It orchestrates open-source analysis engines and normalizes
+what they find; it deliberately writes no analyzer of its own.
+
+The repository is at its framing stage: documents and repository files, no
+application code. The first code arrives with milestone M01
+(`docs/milestones/M01.md`).
+
+## Commands
+
+```bash
+pre-commit run --all-files          # every hook lint.yml runs
+gh actions-lock --no-narrow         # after changing a `uses:` in a workflow
+python3 .github/scripts/sync_tracking.py --repo AdCodicem/panoptic labels milestones dependencies   # plan only
+```
+
+There is nothing to build or test yet; M01 adds those commands here.
+
+## Rules
+
+- Pull request titles are Conventional Commits, because the squash commit
+  will decide the next version once M01 adds semantic-release (`feat` a
+  minor, `fix` and `perf` a patch, the rest nothing).
+- Every commit is signed off (`git commit -s`): the `dco` job of `ci.yml`
+  fails a pull request with an unsigned commit.
+- Never bump a version or write a changelog by hand: semantic-release will
+  own both.
+- Workflows pin actions by full SHA and are locked in
+  `.github/workflows/actions.lock`: after changing a `uses:`, run
+  `gh actions-lock --no-narrow`, since without the flag it rewrites the SHA
+  pins into tags.
+- `pre-commit install` once per clone (a cloud session's
+  `.claude/hooks/session-start.sh` does it): a commit then runs the hooks
+  `lint.yml` runs, actionlint and zizmor included.
+- Everything is written in American English; the interface will be
+  translatable and ship in English and French.
+- Requirement identifiers in `docs/requirements.md` are stable: a dropped
+  requirement keeps its number, because the roadmap and the tests refer to
+  them.
+- A decision that is hard to reverse gets a record in `docs/adr/`; an
+  accepted record is superseded by a new one, never rewritten.
+- Never add an engine, a rule pack or a knowledge base without placing it in
+  a license class of `docs/adr/0002-license-and-third-party-engines.md`:
+  several well-known ones cannot be redistributed.
+- Never link an engine into Panoptic's code: engines run as separate
+  processes behind the contract of
+  `docs/adr/0004-orchestrate-engines-and-normalize.md`.
+- Every feature that reads data ships with a test proving a user without the
+  right sees none of it, aggregates included
+  (`docs/adr/0008-access-control-model.md`).
+- Every table that holds business data carries a tenant identifier
+  (`docs/adr/0007-single-tenant-first-tenant-ready-model.md`).
+- The .NET solution of M01 is created with `/dotnet:solution` and the
+  generators, not written by hand.
+
+## Issues and milestones
+
+- `docs/roadmap.md` is the reference for the milestones; the Tracking workflow
+  mirrors it to GitHub. Change the roadmap or a specification in
+  `docs/milestones/`, never a milestone or a label on GitHub, because the next
+  run puts it back.
+- Labels come from `.github/labels.json`: `slice` for a slice of the milestone
+  the issue is filed under, `debt` for a defect or missing piece recorded
+  rather than fixed on the way, `review` for a milestone review or a finding it
+  kept, `maintainer` for what only the maintainer can do (a setting, an
+  account), plus the `area: *` labels. Add a label to that file, not on GitHub.
+- File every issue under the milestone that will close it; one filed under no
+  milestone goes stale after 60 days.
+- Write dependencies in the issue body, one line each: `Blocked by: #12, #13`
+  and `Blocks: #20`. The workflow turns them into GitHub's dependencies; never
+  set those by hand.
+- A pull request says `Closes #12` for each issue it completes and `Refs #12`
+  for one it only advances; commits carry the same `Refs #12` footer.
+- A milestone closes when its row says `done`, after its review slice
+  (`docs/milestone-review.md`); a release does not close anything.
+
+## OpenSSF claims: keep them true
+
+The project aims at the OpenSSF Best Practices badge at the passing level and
+at OSPS Baseline level 2. It is not registered on bestpractices.dev yet, so
+there is no project ID and no badge in the README. Level 3 is out of reach
+with a single maintainer (OSPS-QA-07.01).
+
+Every change that touches what a claim rests on updates its evidence in the
+same pull request:
+
+- A GitHub App, collaborator, environment, secret or permission added,
+  changed or removed: `GOVERNANCE.md` (access table, rotation).
+- A new entry point, network call, workflow trigger or release step:
+  `docs/security-assessment.md` (attack surface, threats, review date) and
+  `ARCHITECTURE.md` (actors, interfaces).
+- A new dependency type, registry or license: `ARCHITECTURE.md`
+  (dependencies) and `.github/dependency-review-config.yml`.
+- A change to releases, support or verification: `SECURITY.md`.
+- Never remove or weaken `gate`, `dco`, `dependency-review`, the code
+  scanning check, the rulesets or the private reporting channel without the
+  maintainer's decision, recorded in an ADR.
+- To check for drift, run `/repo:compliance`.
+
+## Layout
+
+```text
+docs/requirements.md          what the product must do, with stable identifiers
+docs/benchmark.md             competing products and reusable engines
+docs/roadmap.md               the milestones; docs/milestones/ holds their specifications
+docs/adr/                     decision records
+docs/security-assessment.md   threats and attack surface
+ARCHITECTURE.md               the target architecture
+.github/                      workflows, issue forms, labels.json, scripts/sync_tracking.py
+```
+
+## Known traps
+
+- `ARCHITECTURE.md` describes a target, not what exists: check the code
+  before relying on a part it names.
+- `LICENSE` is the verbatim Apache-2.0 text; the copyright line lives in
+  `NOTICE`. Do not reformat or edit `LICENSE`.
+- .NET 11 is a standard-term release supported until 2028-11-14: the move to
+  .NET 12 is planned, not optional (`docs/adr/0003-technology-stack.md`).
+- In a cloud session zizmor runs offline (`ZIZMOR_OFFLINE=true`): its online
+  audits only run in `lint.yml`, so a workflow change can pass locally and
+  fail there.
+- `tracking.yml` runs on `main` and on issues, never on pull requests: a
+  mistake in `docs/roadmap.md` shows only after the merge. Run the plan
+  command above before merging a roadmap change.
