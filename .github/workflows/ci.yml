@@ -1,0 +1,99 @@
+name: ci
+
+# Every job runs on every pull request and every push to main. `gate` fails
+# unless every other job succeeded: the ruleset on main requires `gate` alone
+# (plus the jobs of lint.yml), so adding a job never means editing the ruleset.
+# The release workflow (milestone M01) will call this workflow before
+# publishing anything, hence `workflow_call`.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The .NET, web and container jobs arrive with the first code (milestone
+  # M01, docs/milestones/M01.md). Job ids are prefixed by module
+  # (dotnet-build, web-test, container-scan) and every job is listed in
+  # gate.needs.
+
+  # Developer Certificate of Origin: every commit of a pull request carries a
+  # Signed-off-by trailer matching its author (CONTRIBUTING.md). Commits
+  # authored by GitHub Apps (Renovate, the release App) and merge commits are
+  # exempt; on pushes there is nothing to check, and the job succeeds so the
+  # gate passes.
+  dco:
+    name: DCO
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check Signed-off-by on every commit
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          missing=0
+          for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            email="$(git log -1 --format=%ae "$sha")"
+            case "$email" in *"[bot]@users.noreply.github.com") continue ;; esac
+            if ! git log -1 --format='%(trailers:key=Signed-off-by,valueonly)' "$sha" | grep -qF "<$email>"; then
+              echo "::error::$(git log -1 --format='%h %s' "$sha"): no Signed-off-by for <$email>"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Sign off with 'git commit -s'; fix a branch with 'git rebase --signoff origin/main' then push --force-with-lease."
+            exit 1
+          fi
+
+  # GitHub dependency review: blocks a pull request that adds a dependency
+  # with a known vulnerability, a malware advisory or a license outside the
+  # allow list of .github/dependency-review-config.yml (SECURITY.md). On
+  # pushes there is nothing to compare, and the job succeeds so the gate
+  # passes.
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          persist-credentials: false # the action reads the config file locally
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          config-file: ./.github/dependency-review-config.yml
+
+  gate:
+    name: gate
+    if: always()
+    needs: [dco, dependency-review]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every job to succeed
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTS"
+          echo "$RESULTS" | jq -e 'length > 0 and all(.[]; . == "success")' > /dev/null
