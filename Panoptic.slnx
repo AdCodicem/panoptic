@@ -11,6 +11,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Panoptic.ArchitectureTests/Panoptic.ArchitectureTests.csproj" />
+    <Project Path="tests/Panoptic.Server.IntegrationTests/Panoptic.Server.IntegrationTests.csproj" />
     <Project Path="tests/Panoptic.SharedKernel.UnitTests/Panoptic.SharedKernel.UnitTests.csproj" />
   </Folder>
 </Solution>

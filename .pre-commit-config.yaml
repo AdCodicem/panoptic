@@ -20,6 +20,9 @@ repos:
         args: [--allow-multiple-documents]
       - id: detect-private-key
       - id: end-of-file-fixer
+        # Written by the server's build, which ends it without a newline; CI
+        # fails when the build changes it.
+        exclude: ^src/web/src/api/openapi\.json$
       - id: mixed-line-ending
         args: [--fix=no]
       - id: trailing-whitespace

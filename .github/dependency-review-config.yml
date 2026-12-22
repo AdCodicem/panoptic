@@ -23,6 +23,7 @@ allow-licenses:
   - 0BSD
   - Unlicense
   - BlueOak-1.0.0
+  - PostgreSQL
 # Packages exempt from the license check, each with its reason.
 allow-dependencies-licenses:
   # Microsoft's license terms, not an open-source license: the coverage

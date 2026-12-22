@@ -46,6 +46,33 @@
         "@typescript/typescript6"
       ],
       "groupName": "TypeScript"
+    },
+    {
+      "description": "The test database image is build tooling, and a new PostgreSQL major is a decision (the deployment files follow it): never merged unattended.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "postgres"
+      ],
+      "semanticCommitType": "build",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "The PostgreSQL image of the integration tests, named in C#.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)PostgresFixture\\.cs$/"
+      ],
+      "matchStrings": [
+        "Image = \"(?<depName>postgres):(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "docker"
     }
   ]
 }

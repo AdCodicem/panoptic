@@ -1,5 +1,4 @@
 <Project>
-
   <!--
     Central Package Management: every package version lives here, projects write
     <PackageReference Include="Name" /> without a version. Renovate updates this
@@ -13,19 +12,28 @@
     -->
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
-
   <ItemGroup Label="Domain">
     <PackageVersion Include="AdCodicem.ValueObjects" Version="1.0.0" />
+    <PackageVersion Include="AdCodicem.ValueObjects.EntityFrameworkCore" Version="1.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.ApiDescription.Server" Version="11.0.1" />
   </ItemGroup>
-
+  <ItemGroup Label="Data">
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="11.0.1" />
+  </ItemGroup>
+  <ItemGroup Label="Web">
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
+  </ItemGroup>
   <ItemGroup Label="Tests">
     <!-- xUnit v3 runs on Microsoft.Testing.Platform; no Microsoft.NET.Test.Sdk is needed. -->
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
     <PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
     <PackageVersion Include="AdCodicem.ValueObjects.Testing" Version="1.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
+    <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
     <PackageVersion Include="TngTech.ArchUnitNET" Version="0.13.5" />
     <PackageVersion Include="TngTech.ArchUnitNET.xUnitV3" Version="0.13.5" />
   </ItemGroup>
-
 </Project>

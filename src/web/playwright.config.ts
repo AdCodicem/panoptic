@@ -1,8 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// End-to-end tests run against the production build, served by `vite preview`,
-// so they test what is deployed. They carry the accessibility check (axe),
-// which needs a real browser to compute contrast.
+// End-to-end tests run against the production build served by the real server
+// (src/Panoptic.Server), so they test what is deployed, security headers
+// included. They carry the accessibility check (axe), which needs a real
+// browser to compute contrast. No database: the screen reads the version only.
 const port = 4173;
 
 export default defineConfig({
@@ -32,7 +33,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm run build && pnpm exec vite preview --port ${String(port)} --strictPort`,
+    command: `pnpm run build && dotnet run --project ../Panoptic.Server --no-launch-profile -- --webroot=${import.meta.dirname}/dist --urls=http://localhost:${String(port)}`,
+    timeout: 180_000,
     port,
     reuseExistingServer: !process.env.CI,
   },

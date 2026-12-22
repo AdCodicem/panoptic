@@ -10,9 +10,9 @@ architecture, technologies, licenses, code quality and security.
 
 > **Status: walking skeleton in progress.** No release exists yet and there is
 > nothing to install. The repository holds the competitive benchmark, the
-> requirements, the decisions taken so far, the roadmap, and the empty .NET
-> solution and web interface that milestone [M01](docs/milestones/M01.md) is
-> turning into a first runnable version.
+> requirements, the decisions taken so far, the roadmap, and the server and
+> web interface that milestone [M01](docs/milestones/M01.md) is turning into
+> a first runnable version: today they answer their health and their version.
 
 ## Why
 

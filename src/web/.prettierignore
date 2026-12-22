@@ -5,3 +5,6 @@ dist/
 playwright-report/
 test-results/
 pnpm-lock.yaml
+# Generated: the OpenAPI description by the server's build, its types by openapi-typescript.
+src/api/openapi.json
+src/api/schema.d.ts
