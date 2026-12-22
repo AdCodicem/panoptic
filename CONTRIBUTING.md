@@ -32,9 +32,9 @@ pre-commit install   # or: prek install
 ```
 
 Prerequisites: Git, [pre-commit](https://pre-commit.com/) (or
-[prek](https://github.com/j178/prek)) and the .NET SDK that `global.json`
-pins. The Node.js version will be pinned (`.nvmrc`) when the web interface
-lands.
+[prek](https://github.com/j178/prek)), the .NET SDK that `global.json` pins,
+and for the web interface the Node.js line that `.nvmrc` pins with
+[pnpm](https://pnpm.io/) (the version in `src/web/package.json`).
 
 ## Build and test
 
@@ -46,12 +46,27 @@ dotnet format whitespace --folder --verify-no-changes
 pre-commit run --all-files
 ```
 
+The web interface lives in `src/web`:
+
+```bash
+cd src/web
+pnpm install --frozen-lockfile
+pnpm run format:check && pnpm run lint && pnpm run typecheck
+pnpm run test
+pnpm run build
+pnpm exec playwright install chromium   # once
+pnpm run test:e2e
+```
+
 The build treats warnings as errors: analyzers, the code style of
 `.editorconfig` and known vulnerabilities in NuGet packages all fail it. The
 tests include architecture tests that keep the modules apart
 ([ADR 0011](docs/adr/0011-solution-structure.md)). The pre-commit hooks check
 the files' hygiene, look for secrets (gitleaks) and lint the workflows
-(actionlint, zizmor). Continuous integration runs all of it.
+(actionlint, zizmor). The end-to-end tests of the interface include an
+accessibility check (axe, WCAG 2.2 AA) on every screen, in English and in
+French ([ADR 0012](docs/adr/0012-interface-foundations.md)). Continuous
+integration runs all of it.
 
 ## Pull request titles: Conventional Commits
 
@@ -125,4 +140,5 @@ supersedes an existing record, in a pull request of its own.
 
 `.editorconfig` defines the baseline. For C#, the build enforces the style
 and naming rules and CI checks whitespace with `dotnet format`. The web
-interface's formatter and linter will be added with its first code. Everything in the repository is written in American English.
+interface is formatted by Prettier and linted by ESLint (`pnpm run format`,
+`pnpm run lint`). Everything in the repository is written in American English.
