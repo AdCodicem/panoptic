@@ -161,7 +161,10 @@ ARCHITECTURE.md               the target architecture
   end-to-end tests with
   `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium`. The session's
   Node.js may be older than `.nvmrc`.
-- `scripts/latest_versions.py --write` and `eslint --fix` can both leave the
+- `scripts/latest_versions.py --write` can raise an npm version published
+  less than a day ago: pnpm then refuses the lock file, or adds a
+  `minimumReleaseAgeExclude` entry to `pnpm-workspace.yaml`. Revert both and
+  let Renovate bring the version later. It and `eslint --fix` can also leave the
   web application failing `pnpm run typecheck` (TypeScript 7 checks, tools use
   the TypeScript 6 API): run the type check after either.
 - `AdCodicem.ValueObjects` accepts `Guid.Empty` in a `Guid` value object
