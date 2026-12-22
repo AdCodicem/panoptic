@@ -25,6 +25,11 @@ name: release
 # kept seven days after verify: approve, and rerun, within them. A new
 # dispatch does not resume: once the tag exists it finds nothing to release.
 # A release that stopped before its tag is dispatched again.
+#
+# A rerun runs this file as it was at the dispatched commit: a failure that
+# comes from the workflow itself is fixed on main and released as the next
+# version. The stopped version keeps its tag and never gets a release, as
+# 0.1.0 did (SECURITY.md).
 on:
   workflow_dispatch:
     inputs:
@@ -200,7 +205,7 @@ jobs:
           exit 1
 
   # No checkout, no Node.js, no package: what runs here is the runner's own
-  # tools (skopeo, gh) and actions pinned by SHA.
+  # tools (docker, skopeo, gh) and actions pinned by SHA.
   publish:
     name: publish
     needs: [plan, verify, release]
@@ -252,14 +257,19 @@ jobs:
           fi
           echo "draft=$draft" >> "$GITHUB_OUTPUT"
 
+      # One login for the push and the attestations: skopeo falls back to
+      # Docker's credential file, and actions/attest reads no other. With
+      # skopeo's own login, 0.1.0 was pushed and could not be attested.
+      - name: Log in to the registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
+
       # The bytes verify built, scanned and started, under the version's tags.
       - name: Push the image
         id: push
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
-          skopeo login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
           skopeo copy --all --preserve-digests oci-archive:image.tar "docker://$image:$VERSION"
           digest="sha256:$(skopeo inspect --raw "docker://$image:$VERSION" | sha256sum | cut -d' ' -f1)"
           for tag in "${VERSION%.*}" latest; do
@@ -302,3 +312,7 @@ jobs:
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
             "panoptic-$VERSION.provenance.sigstore.json" "panoptic-$VERSION.sbom.sigstore.json"
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+
+      - name: Log out of the registry
+        if: always()
+        run: docker logout ghcr.io
