@@ -94,13 +94,20 @@ flowchart LR
 
 ## Data model in one paragraph
 
-A tenant owns an organization tree whose leaves are projects. A project maps
-to one or more repositories, or to a path of one, and has analyses, each tied
-to a revision. An
-analysis produces components (the inventory, with their dependency graph and
-licenses) and findings (with a stable fingerprint, a location and a
-lifecycle). Policies attach to any node and are inherited. Rights attach to
-any node, are inherited, and are split by class of data. A technology
+A tenant owns an organization tree whose leaves are projects. A project is made
+of building blocks (what runs, and what holds its data), publishes services
+and consumes those of other projects
+([ADR 0017](docs/adr/0017-building-blocks-and-published-services.md)). It maps
+to any number of repositories, or to a path of one. Without a repository, it
+is known by what is declared about it; with one, it has analyses, each tied to
+a revision. An analysis produces components (the inventory, with their
+dependency graph and licenses) and findings (with a stable fingerprint, a
+location and a lifecycle), each attached to a building block or to the project
+itself. Policies attach to any node, down to a building block, and are
+inherited. Rights attach to any node, are inherited, and are split by class of
+data; a right on a trust zone shows the services exposed in it and nothing of
+the projects behind them
+([ADR 0018](docs/adr/0018-visibility-across-projects.md)). A technology
 framework attaches to any node, is inherited, and gives each technology a
 status per zone; a project is compared with it through its inventory and its
 architecture dossier.
