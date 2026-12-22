@@ -73,7 +73,7 @@ with the technology framework (M09). The requirement identifiers below
 
 **Goal**: users sign in, an administrator builds the organization tree and grants roles, and a user sees nothing outside their rights.
 **Specification**: [M02](milestones/M02.md).
-**Covers**: ACL-1, ACL-2, ACL-3, ACL-5, ACL-6, ACL-7, PFO-1, OPS-5.
+**Covers**: ACL-1, ACL-2, ACL-3, ACL-5, ACL-6, ACL-7, PFO-1, OPS-5, USR-1, USR-2, USR-3, USR-6, USR-7, USR-9, USR-10.
 Access control comes before any data, so that every later feature is written
 and tested against it ([ADR 0008](adr/0008-access-control-model.md)).
 
@@ -81,7 +81,7 @@ and tested against it ([ADR 0008](adr/0008-access-control-model.md)).
 
 **Goal**: an administrator connects GitHub, repositories are discovered and mapped to projects, and rights can mirror repository access.
 **Specification**: [M03](milestones/M03.md).
-**Covers**: INT-1 (GitHub cloud and Enterprise Server), ACL-4, the project descriptor ([ADR 0009](adr/0009-project-descriptor.md)).
+**Covers**: INT-1 (GitHub cloud and Enterprise Server), ACL-4, USR-8 (GitHub), the project descriptor ([ADR 0009](adr/0009-project-descriptor.md)).
 
 ## M04 — Analysis pipeline and scanner
 
@@ -118,7 +118,7 @@ scope, and the language-native linters.
 
 **Goal**: every indicator rolls up along the organization tree with its history, in dashboards for the four audiences that show each reader only what they may see.
 **Specification**: [M08](milestones/M08.md).
-**Covers**: PFO-2, PFO-3.
+**Covers**: PFO-2, PFO-3, USR-4.
 
 ## M09 — Technology framework and architecture dossier
 
@@ -134,7 +134,7 @@ scope, and the language-native linters.
 ## M11 — GitLab and Azure DevOps
 
 **Goal**: GitLab and Azure DevOps reach parity with GitHub: discovery, rights mirroring, pull request feedback and a ready-made pipeline integration.
-**Covers**: INT-1, ACL-4, PRF-1, OPS-1 (GitLab CI component, Azure Pipelines task).
+**Covers**: INT-1, ACL-4, PRF-1, USR-8, OPS-1 (GitLab CI component, Azure Pipelines task).
 
 ## M12 — Kubernetes scale-out
 
@@ -161,7 +161,7 @@ Starts with the spike that decides the code-graph engine
 ## M16 — Notifications, tickets and exports
 
 **Goal**: events reach people where they work (webhooks, Slack, Microsoft Teams, email, tickets), and data leaves Panoptic in standard formats.
-**Covers**: INT-2 (webhooks), INT-3, INT-4, INT-5, INT-6.
+**Covers**: INT-2 (webhooks), INT-3, INT-4, INT-5, INT-6, USR-5.
 
 ## M17 — Compliance reports
 

@@ -71,7 +71,7 @@ flowchart LR
 | Actor | What they can do |
 | --- | --- |
 | Anonymous | Nothing but reach the sign-in page |
-| User | Read the projects and classes of data their roles allow; triage findings where permitted |
+| User | Read the projects and classes of data their roles allow; triage findings where permitted; manage their own account (preferences, sessions, personal API tokens, personal data) |
 | Project or scope administrator | Manage projects, policies and rights below a node of the organization tree |
 | Architect | Publish the technology framework of a node, grant exemptions to it, review architecture dossiers |
 | Instance administrator | Configure the instance: identity provider, source platforms, engines, knowledge bases |
