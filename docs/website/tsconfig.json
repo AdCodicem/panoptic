@@ -4,8 +4,13 @@
 {
   "extends": "@docusaurus/tsconfig",
   "compilerOptions": {
-    "baseUrl": ".",
-    "ignoreDeprecations": "6.0",
+    // @docusaurus/tsconfig sets baseUrl, which TypeScript 7 removed: unset it
+    // and declare the alias it served, relative to this file, until Docusaurus
+    // drops the option.
+    "baseUrl": null,
+    "paths": {
+      "@site/*": ["./*"]
+    },
     "strict": true
   },
   "exclude": [".docusaurus", "build"]
