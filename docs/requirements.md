@@ -205,7 +205,9 @@ Identifiers are stable: a requirement that is dropped keeps its number.
 - **TEC-1** A technology framework states what projects are expected to use.
   It is written by the roles that hold the right to (architects, typically),
   attached to a node of the organization tree and inherited downward, and
-  versioned: a version is drafted, then published.
+  versioned: a version is drafted, then published. Each entry says what
+  lower levels may do with it: nothing, make it stricter, or change it
+  freely; lower levels can always add zones and technologies of their own.
 - **TEC-2** A framework defines zones of three kinds: environments (for
   example development, production), trust zones (for example exposed to the
   Internet, internal, restricted) and administration zones.
@@ -235,10 +237,12 @@ Identifiers are stable: a requirement that is dropped keeps its number.
   or refused, and an opinion (favorable, favorable with reservations,
   unfavorable) that is dated and audited.
 - **TEC-9** Once the project has code, Panoptic shows the differences between
-  what the dossier declared and what the analysis found.
+  what the dossier declared and what the analysis found, and an opinion given
+  on a dossier the code no longer matches is marked as outdated.
 - **TEC-10** A policy can use the framework, for example to fail a pull
   request that introduces a forbidden technology. The default policy does
-  not.
+  not; the condition is set at any level of the tree and inherited with
+  bounds, like every other policy condition (POL-2).
 
 ### Access control
 
@@ -331,8 +335,8 @@ Identifiers are stable: a requirement that is dropped keeps its number.
 ## Decisions of the framing
 
 Taken by the product owner on 2026-12-21 (D01 to D23) and on 2026-12-22
-(D24 to D44, when the first functional scope was specified). Those that are
-costly to reverse have a decision record.
+(D24 to D48, when the first functional scope and the technology framework
+were specified). Those that are costly to reverse have a decision record.
 
 | # | Subject | Decision | Record |
 | --- | --- | --- | --- |
@@ -380,23 +384,27 @@ costly to reverse have a decision record.
 | D42 | Architecture dossier | A standardized, structured file, versioned or sent by API, or a form for a project without a repository; it holds the stack, the zones and hosting, the data, the external interfaces and the non-functional requirements (TEC-7) | |
 | D43 | Review of a dossier | Automatic comparison with the framework, then an architect's review ending in an opinion (TEC-8) | |
 | D44 | Place of the framework in the roadmap | A milestone of its own, M09, right after the first functional scope | |
+| D45 | History of measures (A3) | One point a day for a year, then one a week, then one a month, kept without limit; an administrator can change each period | |
+| D46 | Inheritance of the technology framework (A7) | Bounds set by the upper level, entry by entry, as for policies: locked, stricter only, or free. Lower levels add zones and technologies of their own | |
+| D47 | Blocking on the technology framework (A8) | Compliance is a measure. Failing a pull request on a forbidden technology is a policy condition, absent from the default policy, that each level of the tree can set within the bounds of POL-2 | |
+| D48 | Dossier against analysis (A9) | Differences are shown, and an opinion on a dossier the code no longer matches is marked as outdated | |
 
-## Assumptions to confirm
+## Assumptions of the framing
 
-Taken as defaults during the framing. The product owner confirmed A1, A2,
-A4, A5 and A6 on 2026-12-22; A3 is still to confirm.
+Taken as defaults during the framing. The product owner confirmed or
+replaced all of them on 2026-12-22; none is left to confirm.
 
 | # | Assumption |
 | --- | --- |
 | A1 | Confirmed (D31). A project is described in the repository with a Backstage `catalog-info.yaml`, extended by `panoptic.io/*` annotations, rather than a new format ([ADR 0009](adr/0009-project-descriptor.md)) |
 | A2 | Confirmed. Panoptic does not keep source code beyond an analysis. It keeps the excerpts around findings, which form a restricted class of data (ACL-3) |
-| A3 | To confirm. The history of analyses is kept to draw trends; the retention period is configurable |
+| A3 | Confirmed and made precise (D45). The history of analyses is kept to draw trends; the retention period is configurable |
 | A4 | Confirmed. The static analysis rules that ship are a pack curated by the project, because no maintained rule set may be redistributed ([benchmark](benchmark.md#rule-content-is-the-gap)); users can load their own rules |
 | A5 | Confirmed. The interface targets current evergreen browsers and WCAG 2.2 level AA |
 | A6 | Confirmed. The default image contains engines under copyleft licenses run as separate executables; whether a variant without them is needed is an open question of the roadmap |
-| A7 | To confirm. The technology framework is inherited along the organization tree like policies: a subsidiary can make the group's framework stricter or complete it, not relax it (TEC-1) |
-| A8 | To confirm. Compliance with the framework is a measure; blocking a pull request on a forbidden technology is a condition a policy can add, absent from the default policy (TEC-10) |
-| A9 | To confirm. Panoptic shows the differences between the dossier and what the analysis found (TEC-9), which nobody asked for explicitly |
+| A7 | Replaced (D46). The assumption was that a subsidiary could only make the group's framework stricter or complete it; the group now sets, entry by entry, what lower levels may do (TEC-1) |
+| A8 | Confirmed (D47). Compliance with the framework is a measure; blocking a pull request on a forbidden technology is a condition a policy can add, absent from the default policy (TEC-10) |
+| A9 | Confirmed (D48). Panoptic shows the differences between the dossier and what the analysis found (TEC-9) |
 
 ## Out of scope for now
 
