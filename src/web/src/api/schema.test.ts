@@ -16,9 +16,12 @@ describe("schema.d.ts", () => {
 
     const generated = astToString(await openapiTS(description));
 
+    // The command line adds a banner comment above what the library returns;
+    // nothing else may differ: the file is never edited by hand.
+    const banner = /^\/\*\*\n(?: \*.*\n)* \*\/\n\n/;
     expect(
-      committed,
+      committed.replace(banner, "").trim(),
       "Run `pnpm run api:generate` and commit src/api/schema.d.ts.",
-    ).toContain(generated.trim());
+    ).toBe(generated.trim());
   });
 });

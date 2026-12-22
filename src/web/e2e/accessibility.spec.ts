@@ -31,6 +31,10 @@ for (const { language, heading } of screens) {
         page.getByRole("heading", { level: 1, name: heading }),
       ).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("lang", language);
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-mantine-color-scheme",
+        colorScheme,
+      );
       // The version comes from the server, through the generated API client.
       await expect(page.getByText(/^\d+\.\d+\.\d+/)).toBeVisible();
 

@@ -12,8 +12,9 @@ export const resources = {
 
 /**
  * Creates the translation layer. Every visible string goes through it. A key
- * missing from a catalog is a type error (fr.ts must satisfy the English
- * catalog) and, at run time, an exception rather than a silent fallback.
+ * missing from one catalog is a type error (fr.ts must satisfy the English
+ * catalog) and fails i18n.test.ts; at run time it would fall back to English,
+ * and only a key that no catalog has throws.
  */
 export function createI18n(language: Language): i18n {
   const instance = createInstance();

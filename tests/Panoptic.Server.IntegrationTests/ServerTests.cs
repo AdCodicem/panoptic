@@ -100,6 +100,24 @@ public sealed class ServerTests : IDisposable
         ReadNonce(second).Should().NotBe(nonce, "a nonce is used once");
     }
 
+    [Fact]
+    public async Task Page_requested_by_its_file_name_should_carry_the_nonce_of_the_policy()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await File.WriteAllTextAsync(
+            Path.Combine(_webRoot.FullName, "index.html"),
+            """<html><head><meta property="csp-nonce" nonce="__CSP_NONCE__"></head><body>Panoptic</body></html>""",
+            cancellationToken);
+        _factory.WebRoot = _webRoot.FullName;
+        using var client = _factory.CreateClient();
+
+        using var response = await client.GetAsync(new Uri("/index.html", UriKind.Relative), cancellationToken);
+        var page = await response.Content.ReadAsStringAsync(cancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        page.Should().Contain($"nonce=\"{ReadNonce(response)}\"").And.NotContain("__CSP_NONCE__");
+    }
+
     [Theory]
     [InlineData("/api/v1/nothing")]
     [InlineData("/api")]
