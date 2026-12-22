@@ -4,5 +4,36 @@
     "github>AdCodicem/renovate-config",
     "github>AdCodicem/renovate-config:groups-ecosystem"
   ],
-  "packageRules": []
+  "packageRules": [
+    {
+      "description": "NuGet packages, the .NET SDK in global.json and the local tools are build tooling until a release ships them: build(deps), which releases nothing.",
+      "matchManagers": [
+        "nuget"
+      ],
+      "semanticCommitType": "build"
+    },
+    {
+      "description": "A new major of the .NET SDK goes with a framework upgrade (docs/adr/0003-technology-stack.md): never merged unattended.",
+      "matchManagers": [
+        "nuget"
+      ],
+      "matchDepTypes": [
+        "dotnet-sdk"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Microsoft.Testing.Platform and its extensions must stay on one release line (MTP 2.4+ constrains extensions to the platform's major).",
+      "matchManagers": [
+        "nuget"
+      ],
+      "matchPackageNames": [
+        "/^Microsoft\\.Testing\\./"
+      ],
+      "groupName": "Microsoft.Testing.Platform"
+    }
+  ]
 }

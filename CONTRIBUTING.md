@@ -4,9 +4,9 @@ Thank you for considering a contribution. This project follows GitHub Flow:
 `main` is always releasable, work happens on short-lived branches, and every
 change lands through a pull request that is squash-merged.
 
-The project is at its framing stage: the repository holds documents and
-tooling, and the first code arrives with milestone
-[M01](docs/milestones/M01.md). The most useful contributions today are
+The project is at an early stage: milestone
+[M01](docs/milestones/M01.md) is laying the skeleton of the application, and
+nothing is released yet. The most useful contributions today are
 corrections to the [benchmark](docs/benchmark.md), challenges to the
 [requirements](docs/requirements.md) and the [decision records](docs/adr/),
 and answers to the [roadmap](docs/roadmap.md)'s open questions.
@@ -31,22 +31,27 @@ cd panoptic
 pre-commit install   # or: prek install
 ```
 
-Prerequisites today: Git and [pre-commit](https://pre-commit.com/) (or
-[prek](https://github.com/j178/prek)). The .NET SDK and Node.js versions will
-be pinned in the repository (`global.json`, `.nvmrc`) when the first code
+Prerequisites: Git, [pre-commit](https://pre-commit.com/) (or
+[prek](https://github.com/j178/prek)) and the .NET SDK that `global.json`
+pins. The Node.js version will be pinned (`.nvmrc`) when the web interface
 lands.
 
 ## Build and test
 
-There is nothing to build yet. The checks continuous integration runs are the
-pre-commit hooks:
-
 ```bash
+dotnet restore
+dotnet build --configuration Release --no-restore
+dotnet test --configuration Release --no-build
+dotnet format whitespace --folder --verify-no-changes
 pre-commit run --all-files
 ```
 
-They check the files' hygiene, look for secrets (gitleaks) and lint the
-workflows (actionlint, zizmor).
+The build treats warnings as errors: analyzers, the code style of
+`.editorconfig` and known vulnerabilities in NuGet packages all fail it. The
+tests include architecture tests that keep the modules apart
+([ADR 0011](docs/adr/0011-solution-structure.md)). The pre-commit hooks check
+the files' hygiene, look for secrets (gitleaks) and lint the workflows
+(actionlint, zizmor). Continuous integration runs all of it.
 
 ## Pull request titles: Conventional Commits
 
@@ -118,6 +123,6 @@ supersedes an existing record, in a pull request of its own.
 
 ## Code style
 
-`.editorconfig` defines the baseline; each language's formatter and analyzers
-will be added with its first code, and run both in the pre-commit hooks and in
-CI. Everything in the repository is written in American English.
+`.editorconfig` defines the baseline. For C#, the build enforces the style
+and naming rules and CI checks whitespace with `dotnet format`. The web
+interface's formatter and linter will be added with its first code. Everything in the repository is written in American English.

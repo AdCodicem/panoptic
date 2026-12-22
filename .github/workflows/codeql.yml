@@ -35,13 +35,16 @@ jobs:
       fail-fast: false
       matrix:
         # `actions` always (every repository has workflows, so the check
-        # always reports) and `python` for .github/scripts. Add `csharp` and
-        # `javascript-typescript` (build mode `none`) with the first code of
-        # milestone M01: CodeQL fails on a language that has no source file.
+        # always reports), `python` for .github/scripts and `csharp` for the
+        # solution, without a build. Add `javascript-typescript` (build mode
+        # `none`) with the web interface of milestone M01: CodeQL fails on a
+        # language that has no source file.
         include:
           - language: actions
             build-mode: none
           - language: python
+            build-mode: none
+          - language: csharp
             build-mode: none
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

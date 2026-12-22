@@ -23,7 +23,7 @@ the organization at once, and a foothold in its pipelines.
 | # | Threat | Likelihood, impact | Controls |
 | --- | --- | --- | --- |
 | 1 | A malicious change reaches `main` (compromised account) | Low, high | Rulesets (pull requests only, required checks, no force push or deletion); multi-factor authentication; CODEOWNERS on `.github/`; DCO sign-off |
-| 2 | Supply chain: a compromised action, tool or dependency | Medium, high | Actions pinned by full SHA (enforced by policy) and locked, lock files, Renovate's three-day release age, least-privilege tokens, no secret where third-party code runs; zizmor and CodeQL on workflows; dependency review |
+| 2 | Supply chain: a compromised action, tool or dependency | Medium, high | Actions pinned by full SHA (enforced by policy) and locked; NuGet packages from nuget.org only, at exact central versions, audited by every build (a known vulnerability, transitive included, fails it); Renovate's three-day release age, least-privilege tokens, no secret where third-party code runs; zizmor and CodeQL on workflows; dependency review |
 | 3 | A tampered release | Low, high | Nothing is released yet. *Planned (M01)*: builds without credentials, images scanned before they are pushed, artifact attestations, approval in the `release` environment, immutable releases |
 | 4 | Leaked credentials | Low, high | No secret exists in the repository today; gitleaks; secret scanning with push protection |
 | 5 | Workflow injection through pull request metadata | Low, high | No `pull_request_target`; untrusted values through `env:` only; zizmor |
@@ -44,7 +44,7 @@ Every way untrusted input reaches code that runs with someone's privileges.
 
 | Entry point | Input | Runs with | Critical path and protection |
 | --- | --- | --- | --- |
-| Pull requests (`ci.yml`, `lint.yml`, `codeql.yml`) | Untrusted code, titles, branch names | A read-only token, no secret | No `pull_request_target`; untrusted values through `env:` only; zizmor, CodeQL and dependency review; `gate` required before merge |
+| Pull requests (`ci.yml`, `lint.yml`, `codeql.yml`) | Untrusted code, titles, branch names; the code is built and its tests run, with packages restored from nuget.org | A read-only token, no secret | No `pull_request_target`; untrusted values through `env:` only; zizmor, CodeQL and dependency review; `gate` required before merge |
 | Tracking workflow (`tracking.yml`) | Issue bodies | `issues: write` | Only bodies of issues opened by the owner, a member or a collaborator are read; the script parses them as text and runs nothing from them |
 | Renovate | Package registries' metadata | The Renovate App | Three-day release age, required checks before its merges, dependency review |
 | Release (*planned, M01*) | A dispatch on `main` | The release App and the registry's OIDC, after approval | Builds in a credential-free job; approval in `release`; attestations; immutable releases |

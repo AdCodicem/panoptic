@@ -11,19 +11,25 @@ licenses, code quality and security, with policies, dashboards and per-user
 access rights. It orchestrates open-source analysis engines and normalizes
 what they find; it deliberately writes no analyzer of its own.
 
-The repository is at its framing stage: documents and repository files, no
-application code. The first code arrives with milestone M01
-(`docs/milestones/M01.md`).
+Milestone M01 (`docs/milestones/M01.md`) is laying the walking skeleton: the
+.NET solution exists and is empty; the web interface, the database, the image
+and the release pipeline arrive with its next slices.
 
 ## Commands
 
 ```bash
+dotnet restore
+dotnet build --configuration Release --no-restore      # warnings are errors
+dotnet test --configuration Release --no-build         # unit and architecture tests
+dotnet test --project tests/Panoptic.ArchitectureTests # one test project
+dotnet format whitespace --folder --verify-no-changes  # the format check of CI; drop the flag to fix
 pre-commit run --all-files          # every hook lint.yml runs
 gh actions-lock --no-narrow         # after changing a `uses:` in a workflow
 python3 .github/scripts/sync_tracking.py --repo AdCodicem/panoptic labels milestones dependencies   # plan only
 ```
 
-There is nothing to build or test yet; M01 adds those commands here.
+CI runs the first five as the `dotnet-build` and `dotnet-format` jobs of
+`ci.yml`, with `--coverage --coverage-output-format cobertura` on the tests.
 
 ## Rules
 
@@ -62,8 +68,17 @@ There is nothing to build or test yet; M01 adds those commands here.
   cover it (USR-10 of `docs/requirements.md`).
 - Every table that holds business data carries a tenant identifier
   (`docs/adr/0007-single-tenant-first-tenant-ready-model.md`).
-- The .NET solution of M01 is created with `/dotnet:solution` and the
-  generators, not written by hand.
+- Projects are created with the generators (`dotnet new`, `/dotnet:solution`)
+  and packages added with `dotnet package add`, which writes the version to
+  `Directory.Packages.props`: never a version in a project file.
+- A module references `src/Shared/` and other modules' `Contracts` projects
+  only, and exposes one public type, `<Module>Module`
+  (`docs/adr/0011-solution-structure.md`): `tests/Panoptic.ArchitectureTests`
+  fails otherwise. Add a new module's assembly to `ModuleEncapsulationTests`.
+- A build warning is fixed, or suppressed where it fires with a
+  justification; never a global `NoWarn`, never a weaker `NuGetAudit`.
+- Tests are named `Method_should_do_something_when_triggered`, assert with
+  AwesomeAssertions, and never test a private method.
 
 ## Issues and milestones
 
@@ -112,6 +127,8 @@ same pull request:
 ## Layout
 
 ```text
+Panoptic.slnx                 the .NET solution: src/ (host, Modules/, Shared/) and tests/
+Directory.Build.props         settings shared by every project; Directory.Packages.props holds every version
 docs/requirements.md          what the product must do, with stable identifiers
 docs/benchmark.md             competing products and reusable engines
 docs/roadmap.md               the milestones; docs/milestones/ holds their specifications
@@ -123,6 +140,11 @@ ARCHITECTURE.md               the target architecture
 
 ## Known traps
 
+- `dotnet sln add` refuses some projects with "Solution folder already
+  contains a project": pass `--solution-folder <folder>` and check
+  `Panoptic.slnx` afterwards.
+- `AdCodicem.ValueObjects` accepts `Guid.Empty` in a `Guid` value object
+  unless a validator refuses it, as `TenantId` does.
 - `ARCHITECTURE.md` describes a target, not what exists: check the code
   before relying on a part it names.
 - `LICENSE` is the verbatim Apache-2.0 text; the copyright line lives in

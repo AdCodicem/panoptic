@@ -20,10 +20,61 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The .NET, web and container jobs arrive with the first code (milestone
-  # M01, docs/milestones/M01.md). Job ids are prefixed by module
-  # (dotnet-build, web-test, container-scan) and every job is listed in
-  # gate.needs.
+  # Job ids are prefixed by module (dotnet-build, web-test, container-scan) and
+  # every job is listed in gate.needs. The web and container jobs arrive with
+  # the next slices of milestone M01 (docs/milestones/M01.md).
+
+  dotnet-format:
+    name: dotnet format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      # Whitespace only, in folder mode: no restore, no build. The style and
+      # naming rules of .editorconfig are enforced by the build itself
+      # (EnforceCodeStyleInBuild with TreatWarningsAsErrors).
+      - name: Check formatting
+        run: dotnet format whitespace --folder --verify-no-changes
+
+  dotnet-build:
+    name: dotnet build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore
+
+      # Warnings are errors (Directory.Build.props): analyzers, code style and
+      # the NuGet audit fail this step.
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      # Microsoft.Testing.Platform mode (global.json `test.runner`). The
+      # architecture tests run here with the unit tests.
+      - name: Test
+        run: >-
+          dotnet test --configuration Release --no-build
+          --results-directory TestResults
+          --coverage --coverage-output-format cobertura
 
   # Developer Certificate of Origin: every commit of a pull request carries a
   # Signed-off-by trailer matching its author (CONTRIBUTING.md). Commits
@@ -86,7 +137,7 @@ jobs:
   gate:
     name: gate
     if: always()
-    needs: [dco, dependency-review]
+    needs: [dotnet-format, dotnet-build, dco, dependency-review]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
