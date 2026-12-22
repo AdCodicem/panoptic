@@ -63,6 +63,10 @@ both attestation bundles, for a verification without access to the registry
 (`gh attestation verify --bundle`). Releases are immutable: their tag and
 their files cannot change once published.
 
+A tag `v<version>` without a published GitHub release is a release that
+stopped before its publication: that version was never released, and no image
+is attested or supported under it. `v0.1.0` is one.
+
 ## Vulnerability management policy
 
 **Dependencies (software composition analysis).**
