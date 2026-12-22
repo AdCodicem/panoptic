@@ -45,6 +45,13 @@ COPY --from=web /src/web/dist/ /app/wwwroot/
 # The runtime: chiseled Ubuntu with ASP.NET Core, no shell, no package
 # manager, a non-root user. "extra" adds ICU and time zone data.
 FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled-extra@sha256:62902a8f21a98ade71a906ba685357939da9c385528ca7b36a3708f04e676e7f AS final
+ARG VERSION=0.0.0-dev
+# Links the package to its repository on GHCR, and says what it is.
+LABEL org.opencontainers.image.title="Panoptic" \
+      org.opencontainers.image.description="Supervises a portfolio of software projects: architecture, technologies, licenses, code quality and security." \
+      org.opencontainers.image.source="https://github.com/AdCodicem/panoptic" \
+      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.version="$VERSION"
 WORKDIR /app
 COPY --from=build /app/ ./
 ENV ASPNETCORE_HTTP_PORTS=8080

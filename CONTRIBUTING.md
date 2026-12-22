@@ -89,7 +89,7 @@ integration runs all of it.
 ## Pull request titles: Conventional Commits
 
 Pull requests are squash-merged, and the title becomes the commit on `main`.
-Releases and version numbers will be computed from those commits, so the title
+Releases and version numbers are computed from those commits, so the title
 must follow [Conventional Commits](https://www.conventionalcommits.org/):
 
 ```text

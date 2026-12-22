@@ -16,10 +16,11 @@ The command builds the image from the clone the first time, starts
 PostgreSQL, applies the database migrations, starts the server and returns
 when it is healthy. Open <http://localhost:8080>.
 
-To run an image you built or pulled instead, name it:
+To run a released image instead (verify it first, as
+[SECURITY.md](../../SECURITY.md#verifying-a-release) shows), name it:
 
 ```bash
-PANOPTIC_IMAGE=panoptic:1.2.3 docker compose --file deploy/compose/compose.yaml up --detach --wait --no-build
+PANOPTIC_IMAGE=ghcr.io/adcodicem/panoptic:<version> docker compose --file deploy/compose/compose.yaml up --detach --wait --no-build
 ```
 
 ## Settings

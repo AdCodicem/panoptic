@@ -3,8 +3,9 @@ name: ci
 # Every job runs on every pull request and every push to main. `gate` fails
 # unless every other job succeeded: the ruleset on main requires `gate` alone
 # (plus the jobs of lint.yml), so adding a job never means editing the ruleset.
-# The release workflow (milestone M01) will call this workflow before
-# publishing anything, hence `workflow_call`.
+# release.yml calls this workflow before publishing anything, with the
+# version to stamp: the image it pushes is the very archive these jobs built,
+# scanned and started.
 on:
   pull_request:
     branches: [main]
@@ -12,6 +13,15 @@ on:
     branches: [main]
   workflow_dispatch:
   workflow_call:
+    inputs:
+      version:
+        description: Version stamped into the image; empty outside a release.
+        type: string
+        default: ""
+    outputs:
+      image-checksums:
+        description: SHA-256 of checksums.txt in the container-image artifact.
+        value: ${{ jobs.container-build.outputs.checksums }}
 
 permissions: {}
 
@@ -271,6 +281,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    outputs:
+      checksums: ${{ steps.checksums.outputs.sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -282,12 +294,33 @@ jobs:
         with:
           context: .
           push: false
+          build-args: ${{ inputs.version && format('VERSION={0}', inputs.version) || '' }}
           outputs: type=oci,dest=image.tar
+
+      # What the image contains, for the SBOM attestation of a release.
+      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: oci-archive:image.tar
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      # release.yml refuses an archive or an SBOM that changed after this job.
+      - name: Checksums
+        id: checksums
+        run: |
+          sha256sum image.tar sbom.spdx.json > checksums.txt
+          cat checksums.txt
+          echo "sha256=$(sha256sum checksums.txt | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: container-image
-          path: image.tar
+          path: |
+            image.tar
+            sbom.spdx.json
+            checksums.txt
           if-no-files-found: error
           retention-days: 1
 

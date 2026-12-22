@@ -1,0 +1,7 @@
+{
+  "name": "@semantic-release/npm",
+  "version": "0.0.0-not-used",
+  "private": true,
+  "description": "Stands in for @semantic-release/npm, which semantic-release depends on but this repository never loads (.releaserc.json lists no npm plugin): the real package bundles the whole npm CLI, and its advisories with it.",
+  "license": "Apache-2.0"
+}
