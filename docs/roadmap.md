@@ -25,7 +25,7 @@ without a specification carries an estimate.
 | # | Milestone | Size | Depends on | State |
 |---|-----------|------|------------|-------|
 | M00 | Framing and repository foundations | S | — | in progress |
-| M01 | Walking skeleton | M | M00 | to do |
+| M01 | Walking skeleton | M | M00 | done |
 | M02 | Identity, organization tree and access control | L | M01 | to do |
 | M03 | Source platforms: GitHub | M | M02 | to do |
 | M04 | Analysis pipeline and scanner | L | M03 | to do |
