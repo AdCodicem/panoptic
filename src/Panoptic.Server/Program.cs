@@ -14,6 +14,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Telemetry, resilience and service discovery, from standard configuration.
 builder.AddServiceDefaults();
+builder.Configuration.AddDatabasePasswordFile();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi(options =>

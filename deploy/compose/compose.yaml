@@ -1,0 +1,130 @@
+# Panoptic on one machine: the server (with the web interface) and PostgreSQL.
+#
+#   docker compose --file deploy/compose/compose.yaml up --detach --wait
+#
+# then open http://localhost:8080. See deploy/compose/README.md for the
+# settings, upgrades and backups.
+#
+# There is no default password: the first start generates one for the
+# database and keeps it in the `panoptic-secrets` volume, which only these
+# services mount. Set PANOPTIC_DB_PASSWORD before the first start to choose it.
+name: panoptic
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+
+x-panoptic: &panoptic
+  # A released image once there is one (README.md, "Install"); until then
+  # the image is built from this clone.
+  image: ${PANOPTIC_IMAGE:-panoptic:local}
+  build:
+    context: ../..
+  environment:
+    ConnectionStrings__panoptic: Host=db;Database=panoptic;Username=panoptic
+    Database__PasswordFile: /run/panoptic-secrets/db-password
+  volumes:
+    - panoptic-secrets:/run/panoptic-secrets:ro
+  tmpfs:
+    - /tmp
+  networks:
+    - internal
+
+services:
+  # Runs once: writes the database password at the first start, then nothing.
+  secrets:
+    <<: *hardening
+    image: &postgres-image postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: "no"
+    network_mode: none
+    user: "0:0"
+    environment:
+      PANOPTIC_DB_PASSWORD: ${PANOPTIC_DB_PASSWORD:-}
+    entrypoint:
+      - /bin/sh
+      - -euc
+      - |
+        file=/run/panoptic-secrets/db-password
+        if [ ! -s "$$file" ]; then
+          umask 077
+          if [ -n "$$PANOPTIC_DB_PASSWORD" ]; then
+            printf '%s' "$$PANOPTIC_DB_PASSWORD" > "$$file"
+          else
+            head -c 32 /dev/urandom | base64 | tr -d '=+/\n' > "$$file"
+          fi
+          # Read by PostgreSQL (UID 70) and by the server (UID 1654), which
+          # mount the volume read-only; nothing else mounts it.
+          chmod 0444 "$$file"
+          echo "The database password was written to the panoptic-secrets volume."
+        fi
+    volumes:
+      - panoptic-secrets:/run/panoptic-secrets
+
+  db:
+    <<: *hardening
+    image: *postgres-image
+    restart: unless-stopped
+    depends_on:
+      secrets:
+        condition: service_completed_successfully
+    # What the entrypoint needs to hand the data directory to the postgres
+    # user and switch to it; nothing else.
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    environment:
+      POSTGRES_DB: panoptic
+      POSTGRES_USER: panoptic
+      POSTGRES_PASSWORD_FILE: /run/panoptic-secrets/db-password
+    volumes:
+      - panoptic-db:/var/lib/postgresql
+      - panoptic-secrets:/run/panoptic-secrets:ro
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "--username", "panoptic", "--dbname", "panoptic"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    networks:
+      - internal
+
+  # Runs once per start: applies the migrations of this version, then exits
+  # (docs/adr/0013-database-migrations.md).
+  migrate:
+    <<: [*panoptic, *hardening]
+    command: ["migrate"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  server:
+    <<: [*panoptic, *hardening]
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      # On this machine only by default: put a reverse proxy with TLS in
+      # front before exposing Panoptic, then set PANOPTIC_BIND accordingly.
+      - ${PANOPTIC_BIND:-127.0.0.1}:${PANOPTIC_PORT:-8080}:8080
+    # The health check is the image's own (`Panoptic.Server healthcheck`).
+
+volumes:
+  panoptic-db:
+  panoptic-secrets:
+
+networks:
+  # The database is reachable from the server only: no port is published.
+  internal:
