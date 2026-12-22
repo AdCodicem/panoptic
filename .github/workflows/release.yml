@@ -90,6 +90,7 @@ jobs:
     permissions:
       contents: read
       security-events: write # container-scan's SARIF upload
+      id-token: write # the coverage job's tokenless upload
 
   publish:
     name: publish

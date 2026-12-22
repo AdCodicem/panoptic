@@ -19,6 +19,8 @@ who holds which credential, and how decisions are made.
 | Release GitHub App `adcodicem-release`, ID 5993342 (pushes the changelog commit and the tag, creates the GitHub release) | Owned by @AdCodicem, shared by the account's repositories; permissions Contents and Pull requests, read and write; on the bypass list of the `main` ruleset; its key is the secret `RELEASE_APP_PRIVATE_KEY` of the `release` environment only |
 | `release` environment (the only place a release credential exists) | Limited to `main`; required reviewer @AdCodicem, who approves each release; holds `RELEASE_APP_CLIENT_ID` (variable) and `RELEASE_APP_PRIVATE_KEY` (secret) |
 | Container registry `ghcr.io/adcodicem/panoptic` | Written by the `publish` job of `release.yml` only, with the run's own token (`packages: write`), after approval; no stored registry credential |
+| `github-pages` environment (the documentation site) | Deployed by `docs.yml` from `main` only; no secret, the deployment is authorized by the run's OIDC token |
+| Codecov (coverage reports), through its GitHub App | Reads the repository and writes pull request comments and commit statuses; receives the coverage reports CI uploads without a stored token (OIDC); none of its statuses is a required check |
 | Private vulnerability reports and security advisories | @AdCodicem |
 
 No other person has write access. Access is reviewed when this page changes.

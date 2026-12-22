@@ -105,6 +105,17 @@
       ],
       "semanticCommitType": "build",
       "groupName": "release tooling"
+    },
+    {
+      "description": "The documentation site's packages are never shipped: build(deps), which releases nothing.",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchFileNames": [
+        "docs/website/package.json"
+      ],
+      "semanticCommitType": "build",
+      "groupName": "documentation site"
     }
   ],
   "customManagers": [

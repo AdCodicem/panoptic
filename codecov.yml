@@ -1,0 +1,31 @@
+# Coverage is a signal, not a goal: Codecov reports on each pull request and
+# never blocks one (its statuses are not required checks). The aim is full
+# coverage of what a pull request changes.
+coverage:
+  status:
+    patch:
+      default:
+        target: 95%
+    project:
+      default:
+        threshold: 0.5%
+comment:
+  layout: "condensed_header, diff, flags, condensed_files"
+  require_changes: false
+flags:
+  dotnet:
+    paths:
+      - src/
+    carryforward: true
+  web:
+    paths:
+      - src/web/
+    carryforward: true
+ignore:
+  - "tests/**"
+  - "src/Panoptic.AppHost/**"
+  - "src/**/Migrations/**"
+  - "src/web/src/api/schema.d.ts"
+  - "src/web/src/**/*.test.*"
+  - "src/web/e2e/**"
+  - "docs/**"

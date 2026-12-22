@@ -1,6 +1,7 @@
 # Panoptic
 
 [![ci](https://github.com/AdCodicem/panoptic/actions/workflows/ci.yml/badge.svg)](https://github.com/AdCodicem/panoptic/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/AdCodicem/panoptic/graph/badge.svg)](https://codecov.io/gh/AdCodicem/panoptic)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/AdCodicem/panoptic/badge)](https://scorecard.dev/viewer/?uri=github.com/AdCodicem/panoptic)
 [![License](https://img.shields.io/github/license/AdCodicem/panoptic)](LICENSE)
 
@@ -96,6 +97,9 @@ PANOPTIC_IMAGE=ghcr.io/adcodicem/panoptic:<version> \
 proves.
 
 ## Documentation
+
+The documents of `docs/` are published as a site,
+<https://adcodicem.github.io/panoptic/>, built from `main`.
 
 | Document | What it holds |
 | --- | --- |

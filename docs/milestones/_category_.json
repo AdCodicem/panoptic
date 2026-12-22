@@ -1,0 +1,9 @@
+{
+  "label": "Milestones",
+  "position": 4,
+  "link": {
+    "type": "generated-index",
+    "slug": "/milestones",
+    "description": "The specification of each milestone of the roadmap."
+  }
+}

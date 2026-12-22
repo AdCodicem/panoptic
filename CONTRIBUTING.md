@@ -150,6 +150,11 @@ on GitHub.
 
 ## Decisions
 
+The documents of `docs/` are also the pages of the
+[documentation site](https://adcodicem.github.io/panoptic/): CI builds it on
+every pull request and fails on a link that leads nowhere
+(`cd docs/website && npm ci --ignore-scripts && npm run build`).
+
 A decision that is costly to reverse is recorded in [`docs/adr/`](docs/adr/)
 before the code that depends on it. Propose a new record, or one that
 supersedes an existing record, in a pull request of its own.

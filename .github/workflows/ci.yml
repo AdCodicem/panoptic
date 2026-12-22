@@ -108,6 +108,27 @@ jobs:
           --results-directory TestResults
           --coverage --coverage-output-format cobertura
 
+      - name: Coverage summary
+        run: |
+          python3 - TestResults/*.cobertura.xml >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          print("### Coverage\n\n| Test project | Lines | Branches |\n| --- | --- | --- |")
+          for report in sorted(sys.argv[1:]):
+              root = ET.parse(report).getroot()
+              rates = (float(root.get("line-rate")), float(root.get("branch-rate")))
+              print(f"| {Path(report).stem.removesuffix('.cobertura')} | {rates[0]:.1%} | {rates[1]:.1%} |")
+          PY
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-dotnet
+          path: TestResults/*.cobertura.xml
+          if-no-files-found: error
+          retention-days: 1
+
   # The web interface (src/web) runs on one Node.js version, the one .nvmrc
   # pins: no matrix.
   web-lint:
@@ -198,6 +219,12 @@ jobs:
             const rows = ["lines", "branches", "functions", "statements"].map((k) => `| ${k} | ${total[k].pct} % |`);
             console.log(["### Coverage", "", "| Metric | Covered |", "| --- | --- |", ...rows].join("\n"));
           ' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-web
+          path: src/web/coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 1
 
   web-build:
     name: web build
@@ -411,6 +438,90 @@ jobs:
       - name: Start the compose file and check it
         run: .github/scripts/compose_smoke.sh panoptic:ci
 
+  # Sends the coverage the test jobs measured to Codecov, which reports it on
+  # the pull request. The job that holds the OIDC token builds and tests
+  # nothing: it only reads the two reports. An upload that fails (Codecov
+  # down, a fork without a token) never fails the gate: coverage is a signal.
+  coverage:
+    name: coverage
+    needs: [dotnet-build, web-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # tokenless upload to Codecov
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-*
+          path: coverage
+
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          directory: coverage/coverage-dotnet
+          flags: dotnet
+          fail_ci_if_error: false
+
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: coverage/coverage-web/lcov.info
+          flags: web
+          disable_search: true
+          fail_ci_if_error: false
+
+  # The documentation site (docs/website, Docusaurus over docs/): it builds
+  # on every pull request, and a link between its pages that leads nowhere
+  # fails the build. docs.yml publishes it from main.
+  docs-build:
+    name: docs build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: docs/website
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: docs/website/package-lock.json
+      - name: Install
+        run: npm ci --ignore-scripts
+      - name: Type check
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
+
+  # Every Markdown file of the repository: a link to a file or a heading
+  # that does not exist fails (lychee.toml; offline, no other site is asked).
+  docs-links:
+    name: docs links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config lychee.toml --root-dir ${{ github.workspace }} .
+          fail: true
+          failIfEmpty: true
+          token: "" # offline: nothing is asked of GitHub
+
   # Developer Certificate of Origin: every commit of a pull request carries a
   # Signed-off-by trailer matching its author (CONTRIBUTING.md). Commits
   # authored by GitHub Apps (Renovate, the release App) and merge commits are
@@ -484,6 +595,9 @@ jobs:
       - container-scan
       - container-smoke
       - compose-smoke
+      - coverage
+      - docs-build
+      - docs-links
       - dco
       - dependency-review
     runs-on: ubuntu-latest

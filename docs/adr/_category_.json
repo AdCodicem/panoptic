@@ -1,0 +1,9 @@
+{
+  "label": "Decision records",
+  "position": 5,
+  "link": {
+    "type": "generated-index",
+    "slug": "/adr",
+    "description": "The decisions that are hard to reverse. An accepted record is superseded by a new one, never rewritten."
+  }
+}
