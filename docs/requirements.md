@@ -37,10 +37,13 @@ dashboards.
 | Term | Meaning |
 | --- | --- |
 | Organization tree | The hierarchy a Panoptic instance manages: group, subsidiaries, business units, teams, projects. Its depth is free |
-| Project | The unit Panoptic supervises: an application or a service. It maps to one or several repositories, and a repository may hold several projects |
+| Project | The unit Panoptic supervises: an application or a service, made of one or several building blocks. It maps to any number of repositories, none included: a project can be known by what is declared about it alone. A repository may hold several projects |
+| Building block | One part of a project that runs (an API, a front end, a worker, a batch, a function) or that holds or carries its data (a database, a broker, a cache). The C4 model calls it a container |
+| Published service | What a project offers to other projects under a name, such as single sign-on: carried by one of its building blocks, described by a contract when there is one |
+| Infrastructure resource | What building blocks run on or are reached through: a managed service, a cluster, a machine, a gateway. Several projects can share one |
 | Engine | A third-party open-source tool Panoptic runs: a scanner, an SBOM generator, a linter |
 | Finding | One problem reported by an engine or an imported report, normalized, with a stable fingerprint |
-| Component | One element of a project's inventory: a package, a container image, an operating system, a runtime |
+| Component | One element of a project's inventory: a package, a container image, an operating system, a runtime. A Backstage Component is something else: it describes a building block |
 | Policy | A set of rules a scope must respect, inherited down the organization tree |
 | Technology framework | What architects expect projects to use: for each zone, the status of each technology |
 | Zone | A place a project runs in, as the framework names it: an environment, a trust zone or an administration zone |
@@ -51,6 +54,35 @@ dashboards.
 ## Functional requirements
 
 Identifiers are stable: a requirement that is dropped keeps its number.
+
+### Building blocks and published services
+
+- **BLK-1** A project is made of building blocks. They are declared in the
+  project's descriptor, discovered in its code (Dockerfile, docker-compose,
+  Kubernetes, Helm, Terraform) or entered in the interface. A project for
+  which nothing is declared or found has one, the whole project.
+- **BLK-2** Every result and every measure is attached to the building block
+  it comes from and rolls up to the project. What belongs to no block stays
+  with the project itself.
+- **BLK-3** A project publishes the services other projects consume. Each has
+  a name, an owner, the building block that carries it, its contract when
+  there is one (OpenAPI, AsyncAPI), and the trust zones it is exposed in.
+- **BLK-4** A project that consumes another one is linked to the service it
+  consumes, never to the building block behind it. The relation exists as
+  soon as the consumer declares it or an analysis finds it; the provider sees
+  its consumers and can report a relation as wrong.
+- **BLK-5** A project can spread over several repositories. A repository joins
+  a project held by another one once an administrator of that project, or a
+  rule set by an administrator, accepts it; until then it is a project of its
+  own.
+- **BLK-6** A project can have no repository at all and rest on declarations
+  only, such as an off-the-shelf identity server the organization runs. It is
+  a project like any other: a place in the organization tree, an owner,
+  rights, building blocks, services, relations, infrastructure, technologies,
+  licenses and a criticality, entered in the interface, through the API or in
+  a descriptor kept in another repository. What only an analysis can measure
+  is shown as not measured, never as zero or as healthy. A repository can be
+  attached later without losing anything.
 
 ### Architecture diagrams
 
@@ -100,11 +132,43 @@ Identifiers are stable: a requirement that is dropped keeps its number.
 - **REL-3** Relations are discovered statically from code and configuration
   (API specifications, connection settings, infrastructure as code,
   Kubernetes manifests).
-- **REL-4** Systems that have no repository (packaged software, SaaS, partner
-  systems) and their relations can be entered in the interface.
+- **REL-4** Systems outside the portfolio (SaaS, partner systems, software
+  somebody else runs) and their relations can be entered in the interface. A
+  system the organization runs is a project, with or without a repository
+  (BLK-6).
 - **REL-5** Declared and discovered relations are shown side by side, and
   their differences are visible.
-- **REL-6** Relations between projects form a landscape map of the portfolio.
+- **REL-6** Relations between projects form a landscape map of the portfolio
+  (MAP-1).
+
+### Application and infrastructure map
+
+- **MAP-1** One map goes from the portfolio to a project, to its building
+  blocks, to the infrastructure under them, and from a project to those it is
+  related to. Zooming on an element opens it and zooming out closes it; a
+  breadcrumb, buttons and the keyboard lead to the same places. Every view has
+  an address that can be shared, and a table that says the same thing.
+- **MAP-2** At its widest, the map groups projects as the reader chooses: by
+  the organization tree, by functional domain or by zone.
+- **MAP-3** The map shows the infrastructure of the building blocks: the
+  managed services they use, where they run (cluster and namespace, virtual
+  machine, cloud service, region) and how they are reached (domains, gateways,
+  load balancers, trust zones). A resource several projects share is shown
+  once, linked to each. This comes from infrastructure as code, the descriptor
+  and the interface; Panoptic does not connect to running environments.
+- **MAP-4** The map shows one environment at a time, production by default.
+- **MAP-5** The reader can lay on the map, within their rights: health and
+  security (policy verdict, vulnerabilities, quality), obsolescence,
+  compliance with the technology framework, and business criticality.
+- **MAP-6** The map answers three questions: what is affected, directly or in
+  cascade, when a service, a building block or an infrastructure resource
+  fails or changes; by which relations two projects are linked; and what looks
+  wrong (cycles between projects, services nobody consumes, services many
+  depend on, relations declared and not found). An answer cut short by what
+  the reader may not see says so.
+- **MAP-7** From the map, those who have the right add the building blocks,
+  services, resources and relations the analysis missed, and set aside a wrong
+  relation with a reason. What comes from the code is changed in the code.
 
 ### Code quality
 
@@ -174,6 +238,9 @@ Identifiers are stable: a requirement that is dropped keeps its number.
   re-evaluated: its severity, its parameters or its presence in the policy.
   The request reaches the role that manages the policy where the rule is
   set, is decided with a reason, and is kept and audited.
+- **POL-6** A building block can have its own policy settings. It is the
+  lowest level of the inheritance, under the project, and obeys the same
+  bounds.
 - **PRF-1** Panoptic comments on pull requests and reports a status that can
   block the merge: on GitHub first, then GitLab and Azure DevOps.
 - **PRF-2** The same evaluation is available to any pipeline as the exit code
@@ -182,6 +249,11 @@ Identifiers are stable: a requirement that is dropped keeps its number.
   comment kept up to date, and comments on the changed lines, with the
   rule's explanation and a suggested fix where one exists. Which of these
   are used is configurable per scope.
+- **PRF-4** On a project with several building blocks, a pull request gets one
+  status per block, each evaluated with the block's policy, and one for the
+  code outside any block; the summary comment covers them all. A block the
+  pull request does not touch reports a success, so that every status can be
+  required on a branch.
 
 ### Portfolio and dashboards
 
@@ -200,6 +272,10 @@ Identifiers are stable: a requirement that is dropped keeps its number.
 - **PFO-6** Delivery metrics (deployment frequency, lead time for changes,
   change failure rate, time to restore) are computed from the deployment
   pipelines.
+- **PFO-7** A project has a business criticality, on a scale of four levels an
+  instance can rename. The team declares it in the descriptor or the
+  interface; an architect or an administrator of the scope can correct it, and
+  every change is audited. Dashboards filter on it.
 
 ### Technology framework and architecture dossier
 
@@ -223,15 +299,15 @@ Identifiers are stable: a requirement that is dropped keeps its number.
 - **TEC-5** A published version of the framework is what new projects are
   expected to respect. Projects that existed before it are measured against
   it too, and the measure tells the two apart.
-- **TEC-6** A project states the zones each of its parts is deployed in.
-  Panoptic compares the technologies it found and those the project declared
-  with the framework, lists the gaps, and computes a compliance measure that
-  rolls up along the organization tree like any other (PFO-2).
+- **TEC-6** A project states the zones each of its building blocks is deployed
+  in. Panoptic compares the technologies it found and those the project
+  declared with the framework, lists the gaps, and computes a compliance
+  measure that rolls up along the organization tree like any other (PFO-2).
 - **TEC-7** A project team can submit a standardized architecture dossier: a
   structured file in a format Panoptic publishes, versioned in the repository
   or sent through the API, or the same content entered as a form for a
-  project that has no repository yet. It holds the technology stack, the
-  zones and the hosting, the data and their classification, the external
+  project that has no repository, or none yet. It holds the technology stack,
+  the zones and the hosting, the data and their classification, the external
   interfaces, and the non-functional requirements.
 - **TEC-8** A submitted dossier gets an immediate automatic comparison with
   the framework, then a review by an architect: comments, exemptions granted
@@ -251,7 +327,8 @@ Identifiers are stable: a requirement that is dropped keeps its number.
   local administrator account exists for bootstrap and recovery.
 - **ACL-2** Roles are granted to a user or a group on a node of the
   organization tree and inherited downward. A project a user has no right on
-  is invisible to them, in pages, searches, roll-ups and exports alike.
+  is invisible to them, in pages, searches, roll-ups and exports alike, but
+  for what ACL-8 and ACL-9 let through.
 - **ACL-3** Inside a visible project, sensitive classes of data
   (vulnerabilities, detected secrets, code excerpts, licenses) can be
   restricted to dedicated roles.
@@ -263,6 +340,15 @@ Identifiers are stable: a requirement that is dropped keeps its number.
   project or a node, never with a user's credentials.
 - **ACL-7** Access decisions and administrative actions are recorded in an
   audit log.
+- **ACL-8** A right on a trust zone can be granted to a user or a group. It
+  shows the name, the owner and the contract of the services exposed in that
+  zone, and nothing of the projects behind them. A provider can mark a service
+  private, which hides it from that right.
+- **ACL-9** What a reader may not see is shown as missing, not left out. A
+  service they may not see is an anonymous node. An infrastructure resource,
+  or a service, also used by projects they may not see says that its usage is
+  partial, without naming or counting them. Those who administer a project see
+  the name and the owner of every project that consumes its services.
 
 ### User account
 
@@ -382,8 +468,9 @@ Identifiers are stable: a requirement that is dropped keeps its number.
 
 Taken by the product owner on 2026-12-21 (D01 to D23) and on 2026-12-22
 (D24 to D55, when the first functional scope, the technology framework, the
-user account and the connections to source platforms were specified). Those
-that are costly to reverse have a decision record.
+user account and the connections to source platforms were specified, and D60
+to D70, when the application and infrastructure map was framed). Those that
+are costly to reverse have a decision record.
 
 | # | Subject | Decision | Record |
 | --- | --- | --- | --- |
@@ -446,6 +533,17 @@ that are costly to reverse have a decision record.
 | D57 | Interface foundations | Vite and pnpm; Mantine with one theme file; i18next with typed catalogs; Vitest, Playwright and axe for WCAG 2.2 AA; current and previous versions of the evergreen browsers | [0012](adr/0012-interface-foundations.md) |
 | D58 | Database migrations | One PostgreSQL schema per module; committed code-first migrations applied by `Panoptic.Server migrate` once per deployment; the server never changes the schema and is not ready while a migration is pending | [0013](adr/0013-database-migrations.md) |
 | D59 | Releases | Merging publishes nothing; a dispatch approved in the `release` environment pushes to GHCR the image the run built, scanned and started, attested (provenance and SBOM); semantic-release versions in 0.x, in a job that holds neither the registry write nor the signing identity; immutable releases | [0015](adr/0015-release-pipeline.md), [0016](adr/0016-release-jobs.md) |
+| D60 | Building blocks | A project is made of building blocks: what runs, and what holds or carries its data. Modules inside a block belong to the code graph, not to the map | [0017](adr/0017-building-blocks-and-published-services.md) |
+| D61 | Reading the descriptor | A Backstage System is a project and its Components are its building blocks; a Component without a System is a project with one block. A repository joins a project held by another one by acceptance or by rule, never on its own word | [0017](adr/0017-building-blocks-and-published-services.md) |
+| D62 | Projects consumed as services | A consumer is linked to a published service, not to a block. The consumer's declaration, or the analysis, is enough; the provider can report an error and approves nothing | [0017](adr/0017-building-blocks-and-published-services.md) |
+| D63 | Seeing across projects | A service's name, owner and contract are visible to those who hold a right on its trust zone, unless it is private; otherwise it is an anonymous node. Shared infrastructure says when its usage is partial. A provider's administrators see the name and owner of its consumers | [0018](adr/0018-visibility-across-projects.md) |
+| D64 | Measures and policies per building block | Results are attached to a block from the first analysis (M04); a block can have its own policy settings, and gets its own status on a pull request | [0017](adr/0017-building-blocks-and-published-services.md) |
+| D65 | Infrastructure on the map | Managed services, hosting, network exposure and shared resources, read from infrastructure as code, the descriptor and the interface. No connection to running clusters or clouds | |
+| D66 | Navigating the map | One map with a continuous zoom and a breadcrumb; projects grouped by organization, functional domain or zone; one environment at a time. No view of a past date | |
+| D67 | What the map is for, beyond navigating | Impact, path between two projects, anomalies; layers for health and security, obsolescence, technology compliance and criticality; completing what the analysis missed, without writing to repositories | |
+| D68 | Business criticality | Declared per project, corrected by an architect or an administrator of the scope, on a scale of four levels an instance can rename | |
+| D69 | Place of the map in the roadmap | Building blocks from M03; a first map of projects, blocks and declared relations in M08, which joins the first functional scope (completes D13); services and infrastructure discovered in M14; the full map in M22. No milestone is renumbered | |
+| D70 | Projects without a repository | A project may have no repository and rest on declarations only; it is a project like any other, from M03. What needs code to be measured is shown as not measured | [0017](adr/0017-building-blocks-and-published-services.md) |
 
 ## Assumptions of the framing
 
@@ -470,6 +568,9 @@ Each can come back through the roadmap's open questions.
 
 - Bitbucket, as a source platform.
 - Relations observed at run time (OpenTelemetry traces, service mesh).
+- Reading running environments (Kubernetes clusters, cloud providers) for the
+  infrastructure map.
+- The map as it was at a past date, and the comparison of two dates.
 - SAML and SCIM provisioning; LDAP.
 - SQL Server or any database other than PostgreSQL.
 - In-house analyzers, including for SQL dialects, where open-source coverage

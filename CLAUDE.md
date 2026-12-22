@@ -105,7 +105,11 @@ coverage reports to Codecov.
   `docs/adr/0004-orchestrate-engines-and-normalize.md`.
 - Every feature that reads data ships with a test proving a user without the
   right sees none of it, aggregates included
-  (`docs/adr/0008-access-control-model.md`).
+  (`docs/adr/0008-access-control-model.md`), beyond the few fields
+  `docs/adr/0018-visibility-across-projects.md` lets through.
+- A project may have no repository and rest on declarations only
+  (`docs/adr/0017-building-blocks-and-published-services.md`): never assume a
+  source, a revision or an analysis, and show "not measured", never zero.
 - Every feature that stores personal data declares it in the personal-data
   registry of M02, so that a user's export and the deletion of their account
   cover it (USR-10 of `docs/requirements.md`).

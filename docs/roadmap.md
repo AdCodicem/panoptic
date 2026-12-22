@@ -27,7 +27,7 @@ without a specification carries an estimate.
 | M00 | Framing and repository foundations | S | — | in progress |
 | M01 | Walking skeleton | M | M00 | done |
 | M02 | Identity, organization tree and access control | L | M01 | to do |
-| M03 | Source platforms: GitHub | M | M02 | to do |
+| M03 | Source platforms: GitHub | L | M02 | to do |
 | M04 | Analysis pipeline and scanner | L | M03 | to do |
 | M05 | Inventory, SBOM, vulnerabilities and licenses | L | M04 | to do |
 | M06 | Code quality and security findings | L | M04 | to do |
@@ -38,7 +38,7 @@ without a specification carries an estimate.
 | M11 | GitLab and Azure DevOps | L | M07 | to do |
 | M12 | Kubernetes scale-out | L | M08 | to do |
 | M13 | Architecture diagrams and code graph | L | M08 | to do |
-| M14 | External systems and landscape map | L | M09, M13 | to do |
+| M14 | External systems, services and infrastructure | L | M09, M13 | to do |
 | M15 | Obsolescence, scorecards and hotspots | M | M08 | to do |
 | M16 | Notifications, tickets and exports | L | M07 | to do |
 | M17 | Compliance reports | L | M07, M15 | to do |
@@ -46,14 +46,18 @@ without a specification carries an estimate.
 | M19 | Delivery metrics | M | M11 | to do |
 | M20 | Optional AI assistance | M | M08 | to do |
 | M21 | Multi-tenant hosting | XL | M12 | to do |
+| M22 | Application and infrastructure map | L | M14, M15 | to do |
 
 A row's *Depends on* names the milestones whose deliverables it builds on. The
-state is `to do`, `in progress` or `done`.
+state is `to do`, `in progress` or `done`. A number identifies a milestone and
+never changes, so it says nothing of the order: M22 can start as soon as M14
+and M15 are done.
 
 M01 to M08 are the **first functional scope**: one instance, connected to
 GitHub, that inventories, analyzes and gates projects and shows the portfolio
-to people with different rights. Everything after M08 widens it, starting
-with the technology framework (M09). The requirement identifiers below
+to people with different rights, with a first map of its projects and their
+relations. Everything after M08 widens it, starting with the technology
+framework (M09). The requirement identifiers below
 (`INV-1`, `ACL-2`, ...) are those of the [requirements](requirements.md).
 
 ---
@@ -79,15 +83,19 @@ and tested against it ([ADR 0008](adr/0008-access-control-model.md)).
 
 ## M03 — Source platforms: GitHub
 
-**Goal**: an administrator connects GitHub, repositories are discovered and mapped to projects, and rights can mirror repository access.
+**Goal**: an administrator connects GitHub, repositories are discovered and mapped to projects made of building blocks, a project without a repository is declared by hand, and rights can mirror repository access.
 **Specification**: [M03](milestones/M03.md).
-**Covers**: INT-1 (GitHub cloud and Enterprise Server), INT-7, OPS-12 (server), ACL-4, USR-8 (GitHub), the project descriptor ([ADR 0009](adr/0009-project-descriptor.md)).
+**Covers**: INT-1 (GitHub cloud and Enterprise Server), INT-7, OPS-12 (server), ACL-4, USR-8 (GitHub), BLK-1, BLK-3 and BLK-4 (declared), BLK-5, BLK-6, the project descriptor ([ADR 0009](adr/0009-project-descriptor.md)).
+A project is made of building blocks, publishes services to the others and
+may have no repository at all
+([ADR 0017](adr/0017-building-blocks-and-published-services.md)). The model
+comes first because every later result is attached to it.
 
 ## M04 — Analysis pipeline and scanner
 
 **Goal**: a pipeline or the server analyzes a repository with a sandboxed engine and the results are stored against a revision.
 **Specification**: [M04](milestones/M04.md).
-**Covers**: OPS-2, OPS-9, OPS-11, OPS-12 (workers, clones and scanner), LNG-2, QUA-3 (SARIF ingestion), INT-2 (API for results).
+**Covers**: OPS-2, OPS-9, OPS-11, OPS-12 (workers, clones and scanner), LNG-2, QUA-3 (SARIF ingestion), INT-2 (API for results), BLK-2.
 Delivers the engine contract, the engine runner
 ([ADR 0010](adr/0010-engine-isolation.md)), the job queue, the scanner as an
 image and a command-line tool, and the GitHub Action, with one engine end to
@@ -112,13 +120,13 @@ scope, and the language-native linters.
 
 **Goal**: policies defined on the organization tree and adjusted in the repository gate a pull request, which receives a comment and a status.
 **Specification**: [M07](milestones/M07.md).
-**Covers**: POL-1, POL-2, POL-3, POL-4, POL-5, LIC-4, PRF-1 (GitHub), PRF-2, PRF-3.
+**Covers**: POL-1, POL-2, POL-3, POL-4, POL-5, POL-6, LIC-4, PRF-1 (GitHub), PRF-2, PRF-3, PRF-4.
 
 ## M08 — Portfolio dashboards
 
-**Goal**: every indicator rolls up along the organization tree with its history, in dashboards for the four audiences that show each reader only what they may see.
+**Goal**: every indicator rolls up along the organization tree with its history, in dashboards for the four audiences that show each reader only what they may see, and a first map shows the projects, their building blocks and their declared relations.
 **Specification**: [M08](milestones/M08.md).
-**Covers**: PFO-2, PFO-3, USR-4.
+**Covers**: PFO-2, PFO-3, PFO-7, USR-4, MAP-1 and REL-6 (first version), ACL-9 (services and their consumers).
 
 ## M09 — Technology framework and architecture dossier
 
@@ -148,10 +156,14 @@ scope, and the language-native linters.
 Starts with the spike that decides the code-graph engine
 ([benchmark](benchmark.md#graphify)).
 
-## M14 — External systems and landscape map
+## M14 — External systems, services and infrastructure
 
-**Goal**: a project shows its relations with external systems, declared, discovered or entered by hand, and the portfolio shows the map of its systems.
-**Covers**: REL-1, REL-2, REL-3, REL-4, REL-5, REL-6.
+**Goal**: a project shows its building blocks, the services it publishes and consumes, the external systems and the infrastructure it relies on, whether declared, discovered in the code or entered by hand, and a right on a trust zone opens the services exposed in it.
+**Covers**: REL-1, REL-2, REL-3, REL-4, REL-5, BLK-1, BLK-3 and BLK-4 (discovered), MAP-3 (the resources), ACL-8, ACL-9 (shared infrastructure).
+Starts with the choice of the engines that read building blocks, services and
+infrastructure in the code. Trust zones come from the technology framework
+(M09), and what a reader sees of a project they have no right on follows
+[ADR 0018](adr/0018-visibility-across-projects.md).
 
 ## M15 — Obsolescence, scorecards and hotspots
 
@@ -189,6 +201,16 @@ Starts with the spike that decides the code-graph engine
 **Covers**: OPS-5 ([ADR 0007](adr/0007-single-tenant-first-tenant-ready-model.md)).
 To be split into smaller milestones when it comes up.
 
+## M22 — Application and infrastructure map
+
+**Goal**: one map goes from the portfolio to a project, its building blocks and their infrastructure, and from one project to the next, and says what a failure or a change would affect.
+**Covers**: MAP-1, MAP-2, MAP-3 (on the map), MAP-4, MAP-5, MAP-6, MAP-7, REL-6.
+Extends the first map of M08 with the infrastructure and the services of M14:
+continuous zoom, grouping by organization, functional domain or zone, one
+environment at a time, layers (health and security, obsolescence, technology
+compliance, criticality), impact, paths and anomalies, and the completion of
+what the analysis missed.
+
 ## Open questions
 
 Neither planned nor excluded. Each has a discussion in the Ideas category,
@@ -201,6 +223,8 @@ into a milestone.
 | Bitbucket as a source platform | A user whose repositories live there |
 | Azure DevOps Server, the on-premises edition of Azure DevOps | A user whose repositories live on one |
 | Relations observed at runtime (OpenTelemetry traces, service mesh) | Static discovery (M14) missing too many real interactions |
+| Reading the infrastructure of running clusters and cloud accounts | Infrastructure as code and declarations (M14) describing too little of what really runs |
+| The map at a past date, and what changed between two dates | Architecture reviews asking how the landscape evolved, once the full map (M22) is in use |
 | An image that bundles only permissively licensed engines | A legal department refusing an image that carries GPL or LGPL executables |
 | SAML, SCIM and LDAP besides OpenID Connect | An identity provider without OpenID Connect, or a need to provision users |
 | Deeper SQL analysis, per dialect | The curated rules proving too shallow for stored procedures |

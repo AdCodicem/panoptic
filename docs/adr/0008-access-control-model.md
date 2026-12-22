@@ -4,7 +4,10 @@ Date: 2026-12-21
 
 ## Status
 
-Accepted
+Accepted. [ADR 0018](0018-visibility-across-projects.md) supersedes "a project
+the user may not see does not exist for them" for services, their consumers
+and shared infrastructure, and adds a right on a trust zone to the four
+sources.
 
 ## Context
 
