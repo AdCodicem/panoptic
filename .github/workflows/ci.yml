@@ -68,8 +68,24 @@ jobs:
       - name: Build
         run: dotnet build --configuration Release --no-restore
 
+      # The build writes the OpenAPI description the interface's client is
+      # generated from: a difference means the committed one is stale.
+      - name: Check the committed OpenAPI description
+        run: git diff --exit-code -- src/web/src/api/openapi.json
+
+      # A model change without its migration fails here
+      # (docs/adr/0013-database-migrations.md).
+      - name: Check that no migration is missing
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes \
+            --project src/Modules/Organization/Panoptic.Organization \
+            --startup-project src/Panoptic.Server \
+            --configuration Release --no-build
+
       # Microsoft.Testing.Platform mode (global.json `test.runner`). The
-      # architecture tests run here with the unit tests.
+      # architecture tests run here with the unit tests, and the integration
+      # tests against a PostgreSQL container (Testcontainers).
       - name: Test
         run: >-
           dotnet test --configuration Release --no-build
@@ -215,15 +231,19 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
           cache-dependency-path: src/web/pnpm-lock.yaml
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
       - name: Install
         run: pnpm install --frozen-lockfile
       # The browser comes from Playwright's own installer, at the version the
       # lock file pins; no install script runs.
       - name: Install the browser
         run: pnpm exec playwright install --with-deps chromium
-      # Against the production build: the screen in English and in French,
-      # light and dark, checked by axe for WCAG 2.2 AA; a seeded violation
-      # proves the check can fail.
+      # The tests run against the production build served by the real server
+      # (playwright.config.ts starts it), so that its Content-Security-Policy
+      # applies: the screen in English and in French, light and dark, checked
+      # by axe for WCAG 2.2 AA; a seeded violation proves the check can fail.
       - name: End-to-end and accessibility tests
         run: pnpm run test:e2e --trace off
       - name: Keep the report

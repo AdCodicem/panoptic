@@ -1,9 +1,15 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import App from "./App";
 import { createI18n } from "./i18n";
+
+// The server is not there: the screen shows the version as not available.
+vi.stubGlobal(
+  "fetch",
+  vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))),
+);
 
 describe("App", () => {
   it("renders the screen in English", () => {

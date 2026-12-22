@@ -390,6 +390,7 @@ were specified). Those that are costly to reverse have a decision record.
 | D48 | Dossier against analysis (A9) | Differences are shown, and an opinion on a dossier the code no longer matches is marked as outdated | |
 | D49 | Solution structure | A modular monolith: one module per business area, reached through its contracts only, enforced by architecture tests; Minimal APIs and Mediator | [0011](adr/0011-solution-structure.md) |
 | D50 | Interface foundations | Vite and pnpm; Mantine with one theme file; i18next with typed catalogs; Vitest, Playwright and axe for WCAG 2.2 AA; current and previous versions of the evergreen browsers | [0012](adr/0012-interface-foundations.md) |
+| D51 | Database migrations | One PostgreSQL schema per module; committed code-first migrations applied by `Panoptic.Server migrate` once per deployment; the server never changes the schema and is not ready while a migration is pending | [0013](adr/0013-database-migrations.md) |
 
 ## Assumptions of the framing
 

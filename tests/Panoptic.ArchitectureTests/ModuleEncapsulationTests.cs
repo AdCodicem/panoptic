@@ -23,8 +23,10 @@ public sealed class ModuleEncapsulationTests
     public void Module_types_should_be_internal_except_the_entry_point() =>
         Types().That().ResideInAssembly(ModuleAssemblies[0], ModuleAssemblies[1..])
             .And().DoNotHaveNameEndingWith("Module")
+            .And().DoNotResideInNamespaceMatching(@"\.Migrations$")
             .Should().NotBePublic()
-            .Because("a module exposes its registration only; what other modules may use lives in its Contracts project")
+            .Because("a module exposes its registration only (EF Core generates its migrations public); " +
+                "what other modules may use lives in its Contracts project")
             .WithoutRequiringPositiveResults()
             .Check(Architecture);
 

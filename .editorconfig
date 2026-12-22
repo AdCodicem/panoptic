@@ -59,3 +59,8 @@ indent_size = 2
 # Tests are named Method_should_do_something_when_triggered.
 [tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none
+
+# EF Core migrations are generated: read them, never restyle them.
+[**/Migrations/*.cs]
+generated_code = true
+dotnet_diagnostic.CS1591.severity = none

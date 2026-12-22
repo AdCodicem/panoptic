@@ -12,25 +12,31 @@ access rights. It orchestrates open-source analysis engines and normalizes
 what they find; it deliberately writes no analyzer of its own.
 
 Milestone M01 (`docs/milestones/M01.md`) is laying the walking skeleton: the
-.NET solution exists and is empty, the web interface has one translated
-screen; the database, the image and the release pipeline arrive with its
-next slices.
+server answers its health, its version and its OpenAPI description, serves
+the web interface (one translated screen) and owns one table; the image, the
+deployment files and the release pipeline arrive with its next slices.
 
 ## Commands
 
 ```bash
 dotnet restore
 dotnet build --configuration Release --no-restore      # warnings are errors
-dotnet test --configuration Release --no-build         # unit and architecture tests
+dotnet test --configuration Release --no-build         # unit, architecture and integration tests (PostgreSQL in Docker)
 dotnet test --project tests/Panoptic.ArchitectureTests # one test project
 dotnet format whitespace --folder --verify-no-changes  # the format check of CI; drop the flag to fix
+dotnet tool restore                                    # once: dotnet-ef
+dotnet ef migrations add <Name> --project src/Modules/Organization/Panoptic.Organization \
+  --startup-project src/Panoptic.Server --output-dir Persistence/Migrations
+dotnet run --project src/Panoptic.Server -- migrate    # apply the migrations (ConnectionStrings__panoptic)
+dotnet run --project src/Panoptic.Server               # the server, http://localhost:5096
 
 cd src/web                          # the web interface; Node.js from .nvmrc, pnpm from package.json
 pnpm install --frozen-lockfile
 pnpm run format:check && pnpm run lint && pnpm run typecheck
 pnpm run test                       # Vitest; test:coverage in CI
 pnpm run build
-pnpm run test:e2e --trace off       # Playwright and axe, against the production build
+pnpm run api:generate               # src/api/schema.d.ts from openapi.json, after a server build changed it
+pnpm run test:e2e --trace off       # Playwright and axe, against the production build served by the .NET server
 cd ../..
 
 pre-commit run --all-files          # every hook lint.yml runs
@@ -40,7 +46,9 @@ python3 .github/scripts/sync_tracking.py --repo AdCodicem/panoptic labels milest
 
 CI runs the first five as the `dotnet-build` and `dotnet-format` jobs of
 `ci.yml`, with `--coverage --coverage-output-format cobertura` on the tests,
-and the pnpm scripts as the `web-*` jobs.
+`dotnet ef migrations has-pending-model-changes` and a check that the build
+left `src/web/src/api/openapi.json` unchanged, and the pnpm scripts as the
+`web-*` jobs.
 
 ## Rules
 
@@ -75,7 +83,17 @@ and the pnpm scripts as the `web-*` jobs.
   right sees none of it, aggregates included
   (`docs/adr/0008-access-control-model.md`).
 - Every table that holds business data carries a tenant identifier
-  (`docs/adr/0007-single-tenant-first-tenant-ready-model.md`).
+  (`docs/adr/0007-single-tenant-first-tenant-ready-model.md`): derive the
+  entity from `TenantOwned`, or `TenantOwnershipTests` fails.
+- The server never changes the schema: a model change ships with its
+  migration, applied by `Panoptic.Server migrate`
+  (`docs/adr/0013-database-migrations.md`). Never edit a released migration.
+- The API client of the interface is generated: after changing an endpoint,
+  build the server (it rewrites `src/web/src/api/openapi.json`), run
+  `pnpm run api:generate` and commit both; never edit `schema.d.ts`.
+- The Content-Security-Policy allows scripts and styles by nonce only
+  (`src/Panoptic.Server/Hosting/SecurityHeaders.cs`): no inline script or
+  style attribute in the interface, no `unsafe-inline` in the policy.
 - Projects are created with the generators (`dotnet new`, `/dotnet:solution`)
   and packages added with `dotnet package add`, which writes the version to
   `Directory.Packages.props`: never a version in a project file.
@@ -153,6 +171,12 @@ ARCHITECTURE.md               the target architecture
 ```
 
 ## Known traps
+
+- A cloud session has no Docker: start a local PostgreSQL and set
+  `PANOPTIC_TEST_POSTGRES` (and `ConnectionStrings__panoptic` for the
+  end-to-end tests), or the integration tests are skipped.
+- `dotnet package add --no-restore` writes `Version="*"` to
+  `Directory.Packages.props`: pass `--version` or restore.
 
 - `dotnet sln add` refuses some projects with "Solution folder already
   contains a project": pass `--solution-folder <folder>` and check
