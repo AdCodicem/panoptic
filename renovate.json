@@ -4,6 +4,15 @@
     "github>AdCodicem/renovate-config",
     "github>AdCodicem/renovate-config:groups-ecosystem"
   ],
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/bower_components/**",
+    "**/vendor/**",
+    "**/examples/**",
+    "**/__tests__/**",
+    "**/test/**",
+    "**/__fixtures__/**"
+  ],
   "packageRules": [
     {
       "description": "NuGet packages, the .NET SDK in global.json and the local tools are build tooling until a release ships them: build(deps), which releases nothing.",
@@ -120,7 +129,7 @@
   ],
   "customManagers": [
     {
-      "description": "The PostgreSQL image of the integration tests and of the development AppHost, named in C#.",
+      "description": "The PostgreSQL image of the integration tests and of the development AppHost, named in C#. The fixture is under tests/, which config:recommended ignores: ignorePaths above is its list without that folder.",
       "customType": "regex",
       "managerFilePatterns": [
         "/(^|/)PostgresFixture\\.cs$/",
