@@ -45,6 +45,7 @@ dashboards.
 | Technology framework | What architects expect projects to use: for each zone, the status of each technology |
 | Zone | A place a project runs in, as the framework names it: an environment, a trust zone or an administration zone |
 | Architecture dossier | A standardized description a project team submits: its stack, zones, data, external interfaces and non-functional requirements |
+| Connection | A configured link to one instance of a source platform, in the cloud or self-hosted: its address, its credentials and what it discovers there |
 | Knowledge base | Data the engines need and that changes over time: vulnerability databases, license data, end-of-life dates, rule packs |
 
 ## Functional requirements
@@ -297,9 +298,11 @@ Identifiers are stable: a requirement that is dropped keeps its number.
 
 ### Integrations
 
-- **INT-1** Source platforms: GitHub (cloud and Enterprise Server), GitLab
-  (cloud and self-managed), Azure DevOps. They provide repository discovery,
-  pull request feedback and, optionally, rights.
+- **INT-1** Source platforms: GitHub (github.com and Enterprise Server),
+  GitLab (gitlab.com and self-managed, its free edition included) and Azure
+  DevOps Services. They provide repository discovery, pull request feedback
+  and, optionally, rights. A self-hosted platform is supported in the
+  versions its vendor still maintains.
 - **INT-2** A documented REST API (OpenAPI) covers everything the interface
   does; signed webhooks announce events such as an analysis completed or a
   policy violated.
@@ -311,6 +314,11 @@ Identifiers are stable: a requirement that is dropped keeps its number.
   their standard formats.
 - **INT-6** An optional connector exchanges data with OWASP Dependency-Track
   for organizations that already run it.
+- **INT-7** An instance holds any number of connections to source platforms,
+  several to the same platform included: github.com beside an Enterprise
+  Server, gitlab.com beside one self-managed GitLab per subsidiary. Each
+  connection has its own address, its own credentials and its own
+  repositories.
 
 ### Compliance reports
 
@@ -363,13 +371,19 @@ Identifiers are stable: a requirement that is dropped keeps its number.
 - **OPS-11 Reproducibility.** A result can be traced to the engine, its
   version, its rules and its knowledge base version; an analysis that feeds a
   policy gives the same result when run again on the same inputs.
+- **OPS-12 Private certificate authorities.** Self-hosted platforms and
+  identity providers often present certificates signed by an internal
+  authority. An administrator adds the authorities Panoptic trusts, for the
+  whole instance or for one connection, without rebuilding an image. The
+  server, the workers, their clones and the scanner honor them, and nothing
+  lets certificate verification be switched off.
 
 ## Decisions of the framing
 
 Taken by the product owner on 2026-12-21 (D01 to D23) and on 2026-12-22
-(D24 to D52, when the first functional scope, the technology framework and
-the user account were specified). Those that are costly to reverse have a
-decision record.
+(D24 to D55, when the first functional scope, the technology framework, the
+user account and the connections to source platforms were specified). Those
+that are costly to reverse have a decision record.
 
 | # | Subject | Decision | Record |
 | --- | --- | --- | --- |
@@ -425,6 +439,9 @@ decision record.
 | D50 | Source of the profile | Name, email address and picture come from the identity provider, read-only in Panoptic and refreshed at each sign-in | |
 | D51 | Personal API tokens | Allowed for a user's own scripts, with the owner's rights or less; pipelines keep project and node tokens (ACL-6) | |
 | D52 | Place of the user account in the roadmap | The account page and its base arrive with identity in M02; later milestones add their part: linked accounts (M03, M11), default dashboard (M08), notifications (M16) | |
+| D53 | Connections to source platforms | Any number, on every platform and several to the same one, each with its own address, credentials and trusted certificate authorities (INT-7, OPS-12); in the model from M03 | |
+| D54 | Self-managed GitLab | Supported like gitlab.com, with M11 as planned; its free edition is enough for every feature, and what the paid editions add is used only where it is present | |
+| D55 | Azure DevOps Server | Azure DevOps Services only; the on-premises Server is an open question of the roadmap | |
 
 ## Assumptions of the framing
 
