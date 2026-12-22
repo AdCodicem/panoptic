@@ -5,6 +5,12 @@ Conventional Commits on `main` when a stable release is cut. Never edit it by ha
 
 <!-- Releases are prepended below this line. -->
 
+## [0.1.1](https://github.com/AdCodicem/panoptic/compare/v0.1.0...v0.1.1) (2026-12-22)
+
+### Bug fixes
+
+* **release:** log in to the registry with docker for the attestations ([#131](https://github.com/AdCodicem/panoptic/issues/131)) ([0e47db1](https://github.com/AdCodicem/panoptic/commit/0e47db1ec8dd5145ecd1c7b687793a93be01184c)), references [#11](https://github.com/AdCodicem/panoptic/issues/11) [#115](https://github.com/AdCodicem/panoptic/issues/115)
+
 ## [0.1.0](https://github.com/AdCodicem/panoptic/compare/v0.0.0...v0.1.0) (2026-12-22)
 
 * apply the maintainer's decisions on the M01 review ([#124](https://github.com/AdCodicem/panoptic/issues/124)) ([d96b0b3](https://github.com/AdCodicem/panoptic/commit/d96b0b33904b3ebaca2d890a9bc1848149083a45)), references [#13](https://github.com/AdCodicem/panoptic/issues/13)
