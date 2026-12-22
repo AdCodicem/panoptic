@@ -16,6 +16,7 @@ export default defineConfig(
     ".vitest/",
     "playwright-report/",
     "test-results/",
+    "src/api/schema.d.ts",
   ]),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,

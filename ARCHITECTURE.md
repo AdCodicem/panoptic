@@ -107,27 +107,33 @@ architecture dossier.
 
 ## Layout
 
-What exists today: an empty .NET 11 solution (`Panoptic.slnx`), a modular
-monolith whose rules are in
-[ADR 0011](docs/adr/0011-solution-structure.md), and the web interface with
-one translated screen ([ADR 0012](docs/adr/0012-interface-foundations.md)).
-The server starts and serves nothing yet, not even the interface; the
-database, the image and `deploy/` arrive with the next slices of
-[M01](docs/milestones/M01.md).
+What exists today: a .NET 11 solution (`Panoptic.slnx`), a modular monolith
+whose rules are in [ADR 0011](docs/adr/0011-solution-structure.md), and the
+web interface with one translated screen
+([ADR 0012](docs/adr/0012-interface-foundations.md)). The server answers its
+health (`/health/live`, `/health/ready`), its version (`GET /api/v1/version`)
+and its OpenAPI description (`/openapi/v1.json`), serves the built interface
+from its web root under a strict Content-Security-Policy, and owns one table,
+`organization.tenants`, created by the `migrate` command
+([ADR 0013](docs/adr/0013-database-migrations.md)). There is no
+authentication yet: nothing it serves is business data. The image and
+`deploy/` arrive with the next slices of [M01](docs/milestones/M01.md).
 
 ```text
 src/
-  Panoptic.Server/                      the server host: composition root
-  Modules/Organization/Panoptic.Organization/   the first module (empty): tenants, organization tree, projects
-  Shared/Panoptic.SharedKernel/         domain primitives shared by every module (TenantId)
+  Panoptic.Server/                      the server host: composition root, health, version, OpenAPI, the `migrate` command
+  Modules/Organization/Panoptic.Organization/   the first module: tenants (then the organization tree, projects), its context and migrations
+  Shared/Panoptic.SharedKernel/         domain primitives shared by every module (TenantId, TenantOwned)
   web/                                  the web interface: React, TypeScript, Mantine (pnpm, Vite)
     src/theme.ts                        the one place the look is decided
+    src/api/                            the OpenAPI description the server's build writes, and the client generated from it
     src/i18n/                           the catalogs (en.ts is the reference) and language detection
     src/layout/, src/features/<name>/   the shell, then one folder per feature
     e2e/                                end-to-end and accessibility tests (Playwright, axe)
 tests/
   Panoptic.SharedKernel.UnitTests/      unit tests
-  Panoptic.ArchitectureTests/           the module boundaries, as tests
+  Panoptic.ArchitectureTests/           the module boundaries and the tenant identifier of every table, as tests
+  Panoptic.Server.IntegrationTests/     the server against a real PostgreSQL (Testcontainers)
 docs/         requirements, benchmark, roadmap, milestones, decision records
 .github/      workflows, issue forms, labels, the tracking script
 ```
@@ -165,6 +171,11 @@ maintainer's account for its dependency updates only:
   (`src/web/pnpm-lock.yaml`) that CI installs frozen. pnpm refuses a version
   less than a day old, an install script nobody approved (none is), and a
   package that lost the provenance it had (`trustPolicy: no-downgrade`).
+- The integration tests pull one container image, `postgres` from Docker
+  Hub, pinned by tag in `tests/Panoptic.Server.IntegrationTests/PostgresFixture.cs`
+  and updated by Renovate. It runs on the test machine only and never ships.
+- The PostgreSQL driver (Npgsql) is under the PostgreSQL license, a
+  permissive license on the allow list.
 - Two dependencies are exempt by name from the license allow list:
   `caniuse-lite` (CC-BY-4.0, browser compatibility data read at build time,
   never in the bundle) and

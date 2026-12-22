@@ -31,6 +31,8 @@ for (const { language, heading } of screens) {
         page.getByRole("heading", { level: 1, name: heading }),
       ).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("lang", language);
+      // The version comes from the server, through the generated API client.
+      await expect(page.getByText(/^\d+\.\d+\.\d+/)).toBeVisible();
 
       expect(await violations(page)).toEqual([]);
     });
@@ -73,6 +75,7 @@ test("the keyboard reaches the skip link first, then the content", async ({
   page,
 }) => {
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Skip to content" });
   await expect(skip).toBeFocused();
@@ -81,4 +84,28 @@ test("the keyboard reaches the skip link first, then the content", async ({
   await page.keyboard.press("Enter");
 
   await expect(page.getByRole("main")).toBeFocused();
+});
+
+test("the page runs under its Content Security Policy without a violation", async ({
+  page,
+}) => {
+  const problems: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      problems.push(message.text());
+    }
+  });
+  page.on("pageerror", (error) => {
+    problems.push(error.message);
+  });
+
+  const response = await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText(/^\d+\.\d+\.\d+/)).toBeVisible();
+
+  const policy = response?.headers()["content-security-policy"] ?? "";
+  expect(policy).toContain("default-src 'self'");
+  expect(policy).not.toContain("unsafe-inline");
+  expect(policy).not.toContain("unsafe-eval");
+  expect(problems).toEqual([]);
 });

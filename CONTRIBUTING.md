@@ -61,7 +61,11 @@ pnpm run test:e2e
 The build treats warnings as errors: analyzers, the code style of
 `.editorconfig` and known vulnerabilities in NuGet packages all fail it. The
 tests include architecture tests that keep the modules apart
-([ADR 0011](docs/adr/0011-solution-structure.md)). The pre-commit hooks check
+([ADR 0011](docs/adr/0011-solution-structure.md)) and integration tests that
+run the server against a real PostgreSQL: they start a container, so Docker
+must be running; without it they are skipped on your machine and fail in
+continuous integration. To use a PostgreSQL that already runs instead, set
+`PANOPTIC_TEST_POSTGRES` to its connection string. The pre-commit hooks check
 the files' hygiene, look for secrets (gitleaks) and lint the workflows
 (actionlint, zizmor). The end-to-end tests of the interface include an
 accessibility check (axe, WCAG 2.2 AA) on every screen, in English and in
