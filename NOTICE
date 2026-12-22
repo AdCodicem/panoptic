@@ -1,0 +1,10 @@
+Panoptic
+Copyright 2026 AdCodicem
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Panoptic orchestrates third-party open-source analysis engines. They are
+separate works under their own licenses and are not part of this source tree.
+The engines a distribution of Panoptic bundles, with their versions, licenses
+and where to obtain their source, will be listed in the distribution itself
+(docs/adr/0002-license-and-third-party-engines.md).

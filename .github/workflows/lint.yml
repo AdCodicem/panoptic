@@ -1,0 +1,83 @@
+name: lint
+
+# The workflow lockfile and every pre-commit hook: the files' hygiene, gitleaks,
+# actionlint, zizmor and the modules' formatters, the same hooks a commit runs
+# locally. Kept apart from ci.yml, and from pr-title.yml so that editing a pull
+# request's title or description reruns nothing here. The rulesets require
+# `workflows` and `pre-commit`: renaming a job means updating them.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # renovate: datasource=pypi depName=pre-commit
+  PRE_COMMIT_VERSION: 4.7.0
+
+jobs:
+  workflows:
+    name: workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      # renovate: datasource=github-releases depName=github/gh-actions-lock
+      ACTIONS_LOCK_VERSION: v0.5.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Workflow lockfile is current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh extension install github/gh-actions-lock --pin "$ACTIONS_LOCK_VERSION"
+          gh actions-lock --verify
+
+      # zizmor's pre-commit hook, here with the token its online audits need (a
+      # known-vulnerable action, an impostor commit, a pin whose comment names
+      # another version); the pre-commit job skips it. It reads
+      # .github/zizmor.yml.
+      - name: zizmor
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          pipx run --spec "pre-commit==${PRE_COMMIT_VERSION}"
+          pre-commit run zizmor --all-files --color=always
+
+  pre-commit:
+    name: pre-commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Not pre-commit/action: it is a composite action that calls actions/cache
+      # by tag, which the "require actions pinned to a full-length commit SHA"
+      # policy refuses. The same steps, with every action pinned here, and
+      # pre-commit run from the runner's own Python. The key names the runner
+      # image: hooks built on another image would be restored, found broken and
+      # rebuilt on every run.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-ubuntu-latest-${{ hashFiles('.pre-commit-config.yaml') }}
+      - name: pre-commit
+        env:
+          SKIP: zizmor
+        run: >-
+          pipx run --spec "pre-commit==${PRE_COMMIT_VERSION}"
+          pre-commit run --all-files --show-diff-on-failure --color=always

@@ -1,0 +1,19 @@
+[
+  { "name": "slice", "color": "1d76db", "description": "A slice of the milestone it is filed under, as its specification lists them" },
+  { "name": "debt", "color": "d93f0b", "description": "Known debt: a defect or a missing piece recorded rather than fixed on the way" },
+  { "name": "review", "color": "fbca04", "description": "A milestone's adversarial review, or a finding it kept (docs/milestone-review.md)" },
+  { "name": "maintainer", "color": "5319e7", "description": "Needs the maintainer: a repository setting or an account, not a change a pull request can make" },
+  { "name": "help wanted", "color": "008672", "description": "Wanted from outside: a contribution the maintainers would welcome" },
+  { "name": "dependencies", "color": "0366d6", "description": "Opened by Renovate: a dependency update" },
+  { "name": "security", "color": "b60205", "description": "Opened by Renovate for a vulnerability alert, or a security fix" },
+  { "name": "area: server", "color": "c5def5", "description": "The API server: domain model, persistence, access control, REST API" },
+  { "name": "area: web", "color": "c5def5", "description": "The web interface: dashboards, project pages, administration" },
+  { "name": "area: analysis", "color": "c5def5", "description": "The analysis pipeline: workers, scanner CLI, engine runner, result ingestion" },
+  { "name": "area: engines", "color": "c5def5", "description": "The orchestrated open-source engines, their rule packs and knowledge bases" },
+  { "name": "area: policies", "color": "c5def5", "description": "Policies, quality gates, scorecards and compliance mappings" },
+  { "name": "area: connectors", "color": "c5def5", "description": "Source platforms (GitHub, GitLab, Azure DevOps) and outbound integrations" },
+  { "name": "area: architecture", "color": "c5def5", "description": "Architecture diagrams, technology framework, external systems and the landscape map" },
+  { "name": "area: deploy", "color": "c5def5", "description": "Container images, docker-compose, Helm chart, air-gapped packaging" },
+  { "name": "area: docs", "color": "c5def5", "description": "Documentation, decision records, roadmap and specifications" },
+  { "name": "area: ci", "color": "c5def5", "description": "Workflows, release pipeline, repository tooling" }
+]

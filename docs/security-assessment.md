@@ -1,0 +1,65 @@
+# Security assessment
+
+The most likely and most damaging security problems for this project, and
+what addresses each. Reviewed at each minor release and whenever a new kind of
+component or external interface is added. Last review: 2026-12-22.
+
+The repository holds no application code yet. The threats to the repository
+itself (1 to 6) are addressed today; the threats to the software (7 to 14)
+are design constraints, each with the milestone that has to implement its
+controls. A control marked *planned* does not exist yet.
+
+## What is at stake
+
+A Panoptic instance concentrates what an attacker looks for first: read access
+to an organization's source code, the list of its vulnerable components, the
+secrets its scanners found, and the map of its systems. It also runs
+third-party tools against code it does not control, and writes comments and
+statuses on pull requests. Compromising it gives a view of every weakness of
+the organization at once, and a foothold in its pipelines.
+
+## Threats
+
+| # | Threat | Likelihood, impact | Controls |
+| --- | --- | --- | --- |
+| 1 | A malicious change reaches `main` (compromised account) | Low, high | Rulesets (pull requests only, required checks, no force push or deletion); multi-factor authentication; CODEOWNERS on `.github/`; DCO sign-off |
+| 2 | Supply chain: a compromised action, tool or dependency | Medium, high | Actions pinned by full SHA (enforced by policy) and locked, lock files, Renovate's three-day release age, least-privilege tokens, no secret where third-party code runs; zizmor and CodeQL on workflows; dependency review |
+| 3 | A tampered release | Low, high | Nothing is released yet. *Planned (M01)*: builds without credentials, images scanned before they are pushed, artifact attestations, approval in the `release` environment, immutable releases |
+| 4 | Leaked credentials | Low, high | No secret exists in the repository today; gitleaks; secret scanning with push protection |
+| 5 | Workflow injection through pull request metadata | Low, high | No `pull_request_target`; untrusted values through `env:` only; zizmor |
+| 6 | A vulnerability reported but left unfixed | Low, medium | Private vulnerability reporting, 14-day first answer, 90-day coordinated disclosure (SECURITY.md) |
+| 7 | A hostile repository attacks the engine that analyzes it (crafted files, symbolic links, Git configuration) and through it the worker | High, high | *Planned (M04)*: each engine in its own sandbox, non-root, read-only input, no credentials, no network unless a knowledge base needs it, resource and time limits; clone with hooks and external transports disabled; the project's code is never built or run on the server ([ADR 0010](adr/0010-engine-isolation.md)) |
+| 8 | A compromised or backdoored engine release | Medium, high | *Planned (M04)*: engines pinned by digest, provenance verified, mirrored, adopted days after release; the sandbox of threat 7 limits what a bad engine can reach ([ADR 0002](adr/0002-license-and-third-party-engines.md), [ADR 0004](adr/0004-orchestrate-engines-and-normalize.md)) |
+| 9 | A user reads data outside their rights, directly or through an aggregate, a search or an export | Medium, high | *Planned (M02)*: rights enforced in the data access layer, aggregates computed over visible data only, an access test for every feature that reads data, an audit log ([ADR 0008](adr/0008-access-control-model.md)) |
+| 10 | Theft of the credentials Panoptic holds for source platforms | Low, high | *Planned (M03)*: GitHub App with short-lived installation tokens and the narrowest permissions; credentials encrypted at rest; never handed to an engine |
+| 11 | Detected secrets and code excerpts leak through Panoptic | Medium, high | *Planned (M06)*: secrets stored masked, never in logs, comments or notifications; excerpts are a restricted class of data |
+| 12 | Forged results: a pipeline token pushes results for another project, or hides findings | Medium, medium | *Planned (M04)*: tokens bound to one project or node; results tied to a revision; server-side scans as an independent source |
+| 13 | Server-side request forgery through configurable URLs (webhooks, mirrors, identity provider, ticket trackers) | Medium, medium | *Planned (M16)*: outbound requests through an allow list, private address ranges refused by default |
+| 14 | Code sent to a language model provider, or instructions hidden in analyzed content steering the model | Medium, medium | *Planned (M20)*: AI features off by default, provider chosen by the administrator, a local model supported; model output never triggers an action by itself |
+
+## Attack surface and critical paths
+
+Every way untrusted input reaches code that runs with someone's privileges.
+
+| Entry point | Input | Runs with | Critical path and protection |
+| --- | --- | --- | --- |
+| Pull requests (`ci.yml`, `lint.yml`, `codeql.yml`) | Untrusted code, titles, branch names | A read-only token, no secret | No `pull_request_target`; untrusted values through `env:` only; zizmor, CodeQL and dependency review; `gate` required before merge |
+| Tracking workflow (`tracking.yml`) | Issue bodies | `issues: write` | Only bodies of issues opened by the owner, a member or a collaborator are read; the script parses them as text and runs nothing from them |
+| Renovate | Package registries' metadata | The Renovate App | Three-day release age, required checks before its merges, dependency review |
+| Release (*planned, M01*) | A dispatch on `main` | The release App and the registry's OIDC, after approval | Builds in a credential-free job; approval in `release`; attestations; immutable releases |
+| REST API and web interface (*planned*) | Requests from users and tokens | The server | Authentication on every route, rights checked in the data access layer, input validated at the boundary |
+| Analyzed repositories (*planned*) | Arbitrary files and history | An engine in a sandbox | Threat 7 |
+| Imported reports: SARIF, SBOM, coverage, graphs (*planned*) | Files produced outside Panoptic | The server | Size limits, schema validation, parsers that resolve no external reference |
+| Webhooks from source platforms (*planned*) | HTTP requests from the network | The server | Signature verified before the body is parsed |
+| Files that steer Panoptic: project descriptors, policy files, architecture dossiers (*planned, M03, M07, M09*) | YAML written by whoever can push to a repository | The server | Parsers guarded against oversized documents and alias expansion; schema validation; the policy file is read from the target branch, so a pull request cannot relax its own gate; a dossier decides nothing by itself |
+| Uploaded diagrams and files (*planned*) | Images, PDF, draw.io, SVG | The browser of whoever views them | Served with a restrictive content type and content security policy, never inline as HTML |
+
+## Residual risks
+
+- A single maintainer reviews their own changes: no second pair of eyes
+  before a merge. The required checks and the audit trail of pull requests
+  are the compensating controls.
+- Engines are trusted to report honestly. A compromised engine confined by
+  the sandbox can still produce false results.
+- Rights mirrored from a source platform lag behind it by the lifetime of
+  their cache.
