@@ -37,7 +37,10 @@ Published advisories are listed under the repository's
 A release is the container image `ghcr.io/adcodicem/panoptic:<version>` and a
 GitHub release with the same version. Merging publishes nothing: a release is
 built by GitHub Actions from `main` when the maintainer dispatches
-`release.yml` and approves it in the `release` environment. The image that is
+`release.yml` and approves it in the `release` environment, twice: before
+the tag, then before the push. The job that pushes and signs the image runs
+no code installed from a package registry; the release tooling runs in
+another job, without the right to push or sign. The image that is
 pushed is the very archive the run built without any credential, scanned with
 Grype and started, and it carries two signed attestations: its build
 provenance and its SBOM (SPDX). The tags `<major>.<minor>` and `latest` are

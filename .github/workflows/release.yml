@@ -6,16 +6,25 @@ name: release
 #   plan     the next version (next-version.mjs), or nothing to release
 #   verify   ci.yml, the very jobs of every pull request, with the version
 #            stamped into the image they build, scan and start
-#   publish  in `release`: the archive checked against what verify built,
-#            semantic-release (tag, changelog commit, draft release), the
-#            image pushed to GHCR, its provenance and SBOM attested, then the
-#            draft published
+#   release  in `release`: the archive checked against what verify built,
+#            then semantic-release (changelog commit, tag, draft release)
+#   publish  in `release`: the same archive, checked again, pushed to GHCR,
+#            its provenance and SBOM attested, then the draft published
 #
-# Builds and tests never share a job with a credential: the publish job
-# builds nothing and refuses an archive whose digest changed since verify.
-# Rerunning a failed publish job resumes it: semantic-release is skipped once
-# its tag exists, the push and the attestations are repeated on the same
-# digest, and the draft is published last.
+# Builds and tests never share a job with a credential, and the two jobs that
+# hold one share none: `release` runs the release tooling, installed from the
+# npm registry, with the release App's token and nothing else; `publish`
+# holds the package write and the signing identity and runs nothing installed
+# from a package registry. Each waits for the maintainer in the `release`
+# environment: a release asks for two approvals.
+#
+# "Re-run failed jobs" resumes a release that stopped after its tag was
+# pushed: `release` skips semantic-release when the tag is on the remote,
+# `publish` repeats the push and the attestations on the same digest and
+# publishes the draft last, unless it is published already. The archive is
+# kept seven days after verify: approve, and rerun, within them. A new
+# dispatch does not resume: once the tag exists it finds nothing to release.
+# A release that stopped before its tag is dispatched again.
 on:
   workflow_dispatch:
     inputs:
@@ -92,17 +101,14 @@ jobs:
       security-events: write # container-scan's SARIF upload
       id-token: write # the coverage job's tokenless upload
 
-  publish:
-    name: publish
+  release:
+    name: release
     needs: [plan, verify]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     environment: release
     permissions:
-      contents: read
-      packages: write # the image, on GHCR
-      id-token: write # the attestations' signing certificate
-      attestations: write
+      contents: read # the release App's token does the writing
     env:
       VERSION: ${{ needs.plan.outputs.next_version }}
       TAG: v${{ needs.plan.outputs.next_version }}
@@ -146,15 +152,26 @@ jobs:
 
       - run: npm ci --ignore-scripts
 
-      - name: Does the release exist already?
+      # The tag is semantic-release's last push: once it is on the remote, a
+      # rerun must not run semantic-release again. 2 is git's "no such ref".
+      - name: Is the tag on the remote already?
         id: existing
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "found=true" >> "$GITHUB_OUTPUT"
-            echo "$TAG exists: resuming after semantic-release."
-          fi
+          status=0
+          git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null || status=$?
+          case "$status" in
+            0)
+              echo "found=true" >> "$GITHUB_OUTPUT"
+              echo "$TAG exists: resuming after semantic-release."
+              ;;
+            2)
+              echo "No tag $TAG yet."
+              ;;
+            *)
+              echo "::error::Could not read the tags of the remote (git ls-remote exited with $status)."
+              exit 1
+              ;;
+          esac
 
       - name: semantic-release
         if: steps.existing.outputs.found != 'true'
@@ -165,14 +182,72 @@ jobs:
 
       # semantic-release exits with 0 when it releases nothing (main moved
       # since the dispatch, for one): without a release for this version,
-      # this step fails and nothing is pushed.
+      # this job fails and publish never starts. A draft is visible to a
+      # token that can write only, hence the App's.
+      - name: The release exists
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          TAG_FOUND: ${{ steps.existing.outputs.found }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '"draft: \(.isDraft)"'; then
+            exit 0
+          fi
+          if [ "$TAG_FOUND" = "true" ]; then
+            echo "::error::The tag $TAG exists without a release: create it as a draft from that tag, with the SBOM, then re-run the failed jobs."
+          else
+            echo "::error::No release $TAG: semantic-release released nothing. Dispatch release.yml again from main."
+          fi
+          exit 1
+
+  # No checkout, no Node.js, no package: what runs here is the runner's own
+  # tools (skopeo, gh) and actions pinned by SHA.
+  publish:
+    name: publish
+    needs: [plan, verify, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: read
+      packages: write # the image, on GHCR
+      id-token: write # the attestations' signing certificate
+      attestations: write
+    env:
+      VERSION: ${{ needs.plan.outputs.next_version }}
+      TAG: v${{ needs.plan.outputs.next_version }}
+    steps:
+      # For the draft only: the attestation bundles join it, then it is
+      # published.
+      - name: Release token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: container-image
+
+      # Again, on this runner: the release job ran third-party code, and
+      # the checksum comes from verify, which it could not change.
+      - name: Refuse files changed since verify
+        env:
+          CHECKSUMS: ${{ needs.verify.outputs.image-checksums }}
+        run: |
+          echo "$CHECKSUMS  checksums.txt" | sha256sum --check
+          sha256sum --check checksums.txt
+
+      # Read before the push: without a release for this version nothing is
+      # pushed. On a rerun the release may be published already.
       - name: Is the release still a draft?
         id: draft
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           if ! draft="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')"; then
-            echo "::error::No release $TAG: semantic-release released nothing. Dispatch release.yml again from main."
+            echo "::error::No release $TAG."
             exit 1
           fi
           echo "draft=$draft" >> "$GITHUB_OUTPUT"
