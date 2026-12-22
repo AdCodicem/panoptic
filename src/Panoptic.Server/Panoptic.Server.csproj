@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Modules\Organization\Panoptic.Organization\Panoptic.Organization.csproj" />
+    <ProjectReference Include="..\Shared\Panoptic.ServiceDefaults\Panoptic.ServiceDefaults.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
@@ -59,6 +61,48 @@ public sealed class DatabaseTests(PostgresFixture postgres) : IAsyncLifetime
         live.StatusCode.Should().Be(HttpStatusCode.OK);
         ready.StatusCode.Should().Be(HttpStatusCode.OK);
         version!.Version.Should().MatchRegex(@"^\d+\.\d+\.\d+");
+    }
+
+    [Fact]
+    public async Task Request_that_reaches_the_database_should_be_one_trace_with_the_database_span()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await MigrateAsync(cancellationToken);
+        // The caller's trace context, as a browser or a gateway would send it.
+        var traceId = ActivityTraceId.CreateRandom();
+        ConcurrentQueue<Activity> stopped = [];
+        // The server ends the request's span after it has sent the response:
+        // the test waits for that span instead of racing with it.
+        TaskCompletionSource requestSpanStopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = static source => source.Name is "Npgsql" or "Microsoft.AspNetCore",
+            Sample = static (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = activity =>
+            {
+                stopped.Enqueue(activity);
+                if (activity.TraceId == traceId && activity.Source.Name == "Microsoft.AspNetCore")
+                {
+                    requestSpanStopped.TrySetResult();
+                }
+            },
+        };
+        ActivitySource.AddActivityListener(listener);
+        using var client = _factory.CreateClient();
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri("/health/ready", UriKind.Relative));
+        request.Headers.Add("traceparent", $"00-{traceId}-{ActivitySpanId.CreateRandom()}-01");
+
+        using var ready = await client.SendAsync(request, cancellationToken);
+
+        ready.StatusCode.Should().Be(HttpStatusCode.OK);
+        await requestSpanStopped.Task.WaitAsync(TimeSpan.FromSeconds(30), cancellationToken);
+        var trace = stopped.Where(activity => activity.TraceId == traceId).ToList();
+        trace.Should().ContainSingle(activity => activity.Source.Name == "Microsoft.AspNetCore")
+            .Which.GetTagItem("url.path").Should().Be("/health/ready");
+        trace.Should().Contain(
+            activity => activity.Source.Name == "Npgsql",
+            "the driver's spans belong to the trace of the request that caused them");
     }
 
     private async Task<IReadOnlyList<string>> MigrateAsync(CancellationToken cancellationToken)

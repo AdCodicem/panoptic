@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Panoptic.AppHost/Panoptic.AppHost.csproj" />
     <Project Path="src/Panoptic.Server/Panoptic.Server.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />
@@ -7,9 +8,11 @@
     <Project Path="src/Modules/Organization/Panoptic.Organization/Panoptic.Organization.csproj" />
   </Folder>
   <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/Panoptic.ServiceDefaults/Panoptic.ServiceDefaults.csproj" />
     <Project Path="src/Shared/Panoptic.SharedKernel/Panoptic.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Panoptic.AppHost.IntegrationTests/Panoptic.AppHost.IntegrationTests.csproj" />
     <Project Path="tests/Panoptic.ArchitectureTests/Panoptic.ArchitectureTests.csproj" />
     <Project Path="tests/Panoptic.Server.IntegrationTests/Panoptic.Server.IntegrationTests.csproj" />
     <Project Path="tests/Panoptic.SharedKernel.UnitTests/Panoptic.SharedKernel.UnitTests.csproj" />

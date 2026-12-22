@@ -3,8 +3,12 @@ using Microsoft.OpenApi;
 using Panoptic.Organization;
 using Panoptic.Server.Features.Version;
 using Panoptic.Server.Hosting;
+using Panoptic.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Telemetry, resilience and service discovery, from standard configuration.
+builder.AddServiceDefaults();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi(options =>
@@ -48,7 +52,7 @@ app.UseWebInterfaceFiles();
 
 // Liveness: the process answers. Readiness: its dependencies do too, and the
 // database holds every migration of this version.
-app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = static _ => false });
+app.MapHealthChecks(ServiceDefaultsExtensions.LivenessPath, new HealthCheckOptions { Predicate = static _ => false });
 app.MapHealthChecks("/health/ready", new HealthCheckOptions
 {
     Predicate = static check => check.Tags.Contains(OrganizationModule.ReadyTag),

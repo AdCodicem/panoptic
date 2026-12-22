@@ -58,6 +58,20 @@ pnpm exec playwright install chromium   # once
 pnpm run test:e2e
 ```
 
+To run the application, with Docker running:
+
+```bash
+dotnet run --project src/Panoptic.AppHost
+```
+
+It starts PostgreSQL, applies the migrations, then starts the server and the
+interface with hot reload, and prints the address of the Aspire dashboard:
+resources and their logs, traces, metrics. Stop it with `Ctrl+C` or
+`dotnet aspire stop`. The first run asks to trust the development
+certificate (`dotnet dev-certs https --trust`). Aspire is a development tool
+only: the image and the deployment files do not use it
+([ADR 0014](docs/adr/0014-local-development-with-aspire.md)).
+
 The build treats warnings as errors: analyzers, the code style of
 `.editorconfig` and known vulnerabilities in NuGet packages all fail it. The
 tests include architecture tests that keep the modules apart
