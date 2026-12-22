@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
 namespace Panoptic.Server.IntegrationTests;
 
@@ -124,6 +127,31 @@ public sealed class ServerTests : IDisposable
             TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Database_password_should_come_from_the_file_the_configuration_names()
+    {
+        var file = Path.Combine(_webRoot.FullName, "database-password");
+        await File.WriteAllTextAsync(file, "from-a-file\n", TestContext.Current.CancellationToken);
+        _factory.ConnectionString = "Host=database.invalid;Username=panoptic";
+        _factory.DatabasePasswordFile = file;
+
+        var connectionString = _factory.Services.GetRequiredService<IConfiguration>().GetConnectionString("panoptic");
+
+        new NpgsqlConnectionStringBuilder(connectionString).Should().BeEquivalentTo(
+            new { Host = "database.invalid", Username = "panoptic", Password = "from-a-file" },
+            options => options.ExcludingMissingMembers());
+    }
+
+    [Fact]
+    public void Server_should_refuse_to_start_when_the_password_file_is_missing()
+    {
+        _factory.DatabasePasswordFile = Path.Combine(_webRoot.FullName, "absent");
+
+        var start = () => _factory.Services;
+
+        start.Should().Throw<InvalidOperationException>().WithMessage("*Database:PasswordFile*does not exist*");
     }
 
     private static string ReadNonce(HttpResponseMessage response)

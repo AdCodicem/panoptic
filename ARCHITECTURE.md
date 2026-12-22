@@ -120,9 +120,13 @@ authentication yet: nothing it serves is business data. The `Dockerfile` builds 
 built interface as its web root, on a chiseled ASP.NET Core base (no shell,
 no package manager), as a non-root user, listening on port 8080, with
 `migrate` and `healthcheck` as commands of the same binary. CI builds, scans
-and starts it on every pull request; nothing publishes it yet. `deploy/` and
-the release pipeline arrive with the next slices of
-[M01](docs/milestones/M01.md).
+and starts it on every pull request; nothing publishes it yet.
+`deploy/compose` is the smallest deployment, one command on one machine: a
+one-shot service generates the database password into a volume, PostgreSQL
+starts, `migrate` runs to completion, then the server starts; every container
+has a read-only root file system, no capability it does not need and no way
+to gain privileges, and the database publishes no port. The release pipeline
+arrives with the next slice of [M01](docs/milestones/M01.md).
 
 ```text
 src/
@@ -142,6 +146,8 @@ tests/
   Panoptic.ArchitectureTests/           the module boundaries and the tenant identifier of every table, as tests
   Panoptic.Server.IntegrationTests/     the server against a real PostgreSQL (Testcontainers)
   Panoptic.AppHost.IntegrationTests/    the whole application started through the AppHost
+deploy/
+  compose/    the Docker Compose deployment and its instructions
 docs/         requirements, benchmark, roadmap, milestones, decision records
 .github/      workflows, issue forms, labels, the tracking script
 ```
@@ -189,6 +195,8 @@ maintainer's account for its dependency updates only:
   pinned by tag and digest in the `Dockerfile` and updated by Renovate. Only
   the ASP.NET Core runtime image and the published server reach the final
   image.
+- `deploy/compose/compose.yaml` names the `postgres` image by tag and
+  digest; Renovate updates it.
 - Development tools are .NET local tools pinned in `dotnet-tools.json`
   (`dotnet-ef`, the Aspire CLI) and restored from nuget.org. Aspire and its
   packages are used by `src/Panoptic.AppHost` only and are not in the image

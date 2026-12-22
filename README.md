@@ -57,9 +57,24 @@ The full list, with the decisions behind it, is in the
 
 ## Install
 
-Nothing to install yet. Panoptic will ship as a container image with a
-docker-compose file, a Helm chart and a scanner for continuous integration
-pipelines ([roadmap](docs/roadmap.md)).
+No release exists yet, so there is no image to pull: for now Panoptic is
+installed from source. With Docker and its Compose plugin, from a clone of
+this repository:
+
+```bash
+docker compose --file deploy/compose/compose.yaml up --detach --wait
+```
+
+It builds the image, starts PostgreSQL, applies the database migrations and
+starts the server, then returns when it is healthy. Open
+<http://localhost:8080>: the walking skeleton shows one screen and the
+version it runs. A database password is generated at the first start; none
+ships. Settings, upgrades and removal are in
+[deploy/compose](deploy/compose/README.md).
+
+Panoptic has no sign-in yet: keep it on your machine. A published image, a
+Helm chart and a scanner for continuous integration pipelines follow
+([roadmap](docs/roadmap.md)).
 
 ## Documentation
 
