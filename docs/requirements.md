@@ -263,6 +263,38 @@ Identifiers are stable: a requirement that is dropped keeps its number.
 - **ACL-7** Access decisions and administrative actions are recorded in an
   audit log.
 
+### User account
+
+- **USR-1** Every user has an account page for what concerns only them:
+  their profile, their preferences, the security of their account, their
+  rights and their personal data.
+- **USR-2** The profile (name, email address, picture) comes from the
+  identity provider. Panoptic shows it read-only and refreshes it at each
+  sign-in.
+- **USR-3** A user chooses the language of the interface, its theme (light,
+  dark or the system's), their time zone and their date format. Preferences
+  are stored on the server and follow the user from one device to another.
+- **USR-4** A user chooses the dashboard and the scope shown when they sign
+  in.
+- **USR-5** A user chooses which events they are notified of, through which
+  channel and how often, among those their scopes subscribe to (INT-3).
+- **USR-6** A user sees their own rights: their roles, the nodes they apply
+  to, and where each comes from (a group, the source platform, an exception).
+  Nothing is said of what they may not see.
+- **USR-7** A user sees their active sessions and their recent sign-ins, and
+  can end a session. The local administrator changes their password there.
+- **USR-8** A user links and unlinks their accounts on source platforms,
+  which mirrored rights rely on (ACL-4).
+- **USR-9** A user can create personal API tokens for their own scripts. A
+  token acts with its owner's rights or a subset of them, expires, is shown
+  once and can be revoked by its owner or an administrator. Pipelines keep
+  using tokens bound to a project or a node (ACL-6), and an instance can turn
+  personal tokens off.
+- **USR-10** A user can export the personal data Panoptic holds about them,
+  and ask for their account to be deleted. What must be kept, such as the
+  audit log, is kept without their identity. Every feature that stores
+  personal data takes part in both.
+
 ### Integrations
 
 - **INT-1** Source platforms: GitHub (cloud and Enterprise Server), GitLab
@@ -335,8 +367,9 @@ Identifiers are stable: a requirement that is dropped keeps its number.
 ## Decisions of the framing
 
 Taken by the product owner on 2026-12-21 (D01 to D23) and on 2026-12-22
-(D24 to D48, when the first functional scope and the technology framework
-were specified). Those that are costly to reverse have a decision record.
+(D24 to D52, when the first functional scope, the technology framework and
+the user account were specified). Those that are costly to reverse have a
+decision record.
 
 | # | Subject | Decision | Record |
 | --- | --- | --- | --- |
@@ -388,6 +421,10 @@ were specified). Those that are costly to reverse have a decision record.
 | D46 | Inheritance of the technology framework (A7) | Bounds set by the upper level, entry by entry, as for policies: locked, stricter only, or free. Lower levels add zones and technologies of their own | |
 | D47 | Blocking on the technology framework (A8) | Compliance is a measure. Failing a pull request on a forbidden technology is a policy condition, absent from the default policy, that each level of the tree can set within the bounds of POL-2 | |
 | D48 | Dossier against analysis (A9) | Differences are shown, and an opinion on a dossier the code no longer matches is marked as outdated | |
+| D49 | User account | Every user manages their own account: language, theme and time zone, default dashboard and scope, notification preferences, their rights, sessions and sign-ins, linked accounts, personal API tokens, export and deletion of their personal data (USR-1 to USR-10) | |
+| D50 | Source of the profile | Name, email address and picture come from the identity provider, read-only in Panoptic and refreshed at each sign-in | |
+| D51 | Personal API tokens | Allowed for a user's own scripts, with the owner's rights or less; pipelines keep project and node tokens (ACL-6) | |
+| D52 | Place of the user account in the roadmap | The account page and its base arrive with identity in M02; later milestones add their part: linked accounts (M03, M11), default dashboard (M08), notifications (M16) | |
 
 ## Assumptions of the framing
 

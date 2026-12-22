@@ -57,6 +57,9 @@ There is nothing to build or test yet; M01 adds those commands here.
 - Every feature that reads data ships with a test proving a user without the
   right sees none of it, aggregates included
   (`docs/adr/0008-access-control-model.md`).
+- Every feature that stores personal data declares it in the personal-data
+  registry of M02, so that a user's export and the deletion of their account
+  cover it (USR-10 of `docs/requirements.md`).
 - Every table that holds business data carries a tenant identifier
   (`docs/adr/0007-single-tenant-first-tenant-ready-model.md`).
 - The .NET solution of M01 is created with `/dotnet:solution` and the

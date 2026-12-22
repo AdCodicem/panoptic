@@ -5,7 +5,7 @@ what addresses each. Reviewed at each minor release and whenever a new kind of
 component or external interface is added. Last review: 2026-12-22.
 
 The repository holds no application code yet. The threats to the repository
-itself (1 to 6) are addressed today; the threats to the software (7 to 14)
+itself (1 to 6) are addressed today; the threats to the software (7 to 15)
 are design constraints, each with the milestone that has to implement its
 controls. A control marked *planned* does not exist yet.
 
@@ -36,6 +36,7 @@ the organization at once, and a foothold in its pipelines.
 | 12 | Forged results: a pipeline token pushes results for another project, or hides findings | Medium, medium | *Planned (M04)*: tokens bound to one project or node; results tied to a revision; server-side scans as an independent source |
 | 13 | Server-side request forgery through configurable URLs (webhooks, mirrors, identity provider, ticket trackers) | Medium, medium | *Planned (M16)*: outbound requests through an allow list, private address ranges refused by default |
 | 14 | Code sent to a language model provider, or instructions hidden in analyzed content steering the model | Medium, medium | *Planned (M20)*: AI features off by default, provider chosen by the administrator, a local model supported; model output never triggers an action by itself |
+| 15 | A stolen session or personal API token acts with its owner's rights | Medium, high | *Planned (M02)*: the browser holds a session cookie and never a token; a user sees and ends their sessions; personal tokens are stored hashed, shown once, always expire, carry their owner's rights or less, are revoked by the owner or an administrator, die with the owner's account, and can be turned off for the instance |
 
 ## Attack surface and critical paths
 
@@ -47,7 +48,7 @@ Every way untrusted input reaches code that runs with someone's privileges.
 | Tracking workflow (`tracking.yml`) | Issue bodies | `issues: write` | Only bodies of issues opened by the owner, a member or a collaborator are read; the script parses them as text and runs nothing from them |
 | Renovate | Package registries' metadata | The Renovate App | Three-day release age, required checks before its merges, dependency review |
 | Release (*planned, M01*) | A dispatch on `main` | The release App and the registry's OIDC, after approval | Builds in a credential-free job; approval in `release`; attestations; immutable releases |
-| REST API and web interface (*planned*) | Requests from users and tokens | The server | Authentication on every route, rights checked in the data access layer, input validated at the boundary |
+| REST API and web interface (*planned*) | Requests from users, from pipeline tokens and from personal tokens | The server | Authentication on every route, rights checked in the data access layer, input validated at the boundary; threat 15 |
 | Analyzed repositories (*planned*) | Arbitrary files and history | An engine in a sandbox | Threat 7 |
 | Imported reports: SARIF, SBOM, coverage, graphs (*planned*) | Files produced outside Panoptic | The server | Size limits, schema validation, parsers that resolve no external reference |
 | Webhooks from source platforms (*planned*) | HTTP requests from the network | The server | Signature verified before the body is parsed |
