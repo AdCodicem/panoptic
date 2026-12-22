@@ -10,7 +10,7 @@ const string DatabaseName = "panoptic";
 const string ServerProject = "../Panoptic.Server/Panoptic.Server.csproj";
 
 // The PostgreSQL line the deployment files ship; Renovate updates it.
-const string PostgresImageTag = "18-alpine";
+const string PostgresImageTag = "19-alpine";
 
 // A PostgreSQL container, unless ConnectionStrings:panoptic names a server
 // that already runs (a machine without a container runtime).
