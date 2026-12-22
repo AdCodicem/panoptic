@@ -2,8 +2,7 @@
 
 ## Supported versions
 
-No version has been released yet. From the first release on, the latest
-release is supported, for bug and security fixes alike, until the next
+Panoptic is in 0.x. The latest release is supported, for bug and security fixes alike, until the next
 release; from that moment the earlier release receives no security update, and
 fixes are not backported.
 
@@ -35,11 +34,28 @@ Published advisories are listed under the repository's
 
 ## Verifying a release
 
-Nothing is published yet. The release pipeline arrives with milestone
-[M01](docs/milestones/M01.md): every image will be built by GitHub Actions
-from `main`, scanned before it is pushed, and carry a signed build provenance
-attestation that `gh attestation verify` checks. This section will then give
-the exact command.
+A release is the container image `ghcr.io/adcodicem/panoptic:<version>` and a
+GitHub release with the same version. Merging publishes nothing: a release is
+built by GitHub Actions from `main` when the maintainer dispatches
+`release.yml` and approves it in the `release` environment. The image that is
+pushed is the very archive the run built without any credential, scanned with
+Grype and started, and it carries two signed attestations: its build
+provenance and its SBOM (SPDX).
+
+With the [GitHub CLI](https://cli.github.com/), check that an image was built
+by this repository's release workflow before running it:
+
+```bash
+gh attestation verify oci://ghcr.io/adcodicem/panoptic:<version> \
+  --repo AdCodicem/panoptic \
+  --signer-workflow AdCodicem/panoptic/.github/workflows/release.yml
+```
+
+Add `--predicate-type https://spdx.dev/Document/v2.3` to check the SBOM
+attestation instead of the provenance. The GitHub release holds the SBOM and
+both attestation bundles, for a verification without access to the registry
+(`gh attestation verify --bundle`). Releases are immutable: their tag and
+their files cannot change once published.
 
 ## Vulnerability management policy
 

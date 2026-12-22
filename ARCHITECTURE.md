@@ -120,13 +120,19 @@ authentication yet: nothing it serves is business data. The `Dockerfile` builds 
 built interface as its web root, on a chiseled ASP.NET Core base (no shell,
 no package manager), as a non-root user, listening on port 8080, with
 `migrate` and `healthcheck` as commands of the same binary. CI builds, scans
-and starts it on every pull request; nothing publishes it yet.
+and starts it on every pull request; a merge publishes nothing.
 `deploy/compose` is the smallest deployment, one command on one machine: a
 one-shot service generates the database password into a volume, PostgreSQL
 starts, `migrate` runs to completion, then the server starts; every container
 has a read-only root file system, no capability it does not need and no way
-to gain privileges, and the database publishes no port. The release pipeline
-arrives with the next slice of [M01](docs/milestones/M01.md).
+to gain privileges, and the database publishes no port.
+
+A release is `release.yml`, dispatched from `main` and approved in the
+`release` environment: semantic-release computes the 0.x version from the
+Conventional Commits, writes `CHANGELOG.md`, tags and drafts the GitHub
+release; the image the run's CI jobs built, scanned and started is pushed to
+`ghcr.io/adcodicem/panoptic` under that version and attested (build
+provenance and SBOM); then the draft is published, immutable.
 
 ```text
 src/
@@ -173,6 +179,13 @@ maintainer's account for its dependency updates only:
 
 ## Dependencies
 
+- The release tooling (semantic-release and its plugins) is the root
+  `package.json`, private, installed from `package-lock.json` with
+  `npm ci --ignore-scripts` by `release.yml` only; nothing of it ships.
+  `@semantic-release/npm`, which semantic-release depends on but this
+  repository never loads, is replaced by an empty local package
+  (`.github/release-tooling/no-npm-plugin`): the real one bundles the whole
+  npm CLI and its advisories.
 - Third-party code enters through the package managers of each ecosystem
   and is updated by Renovate after a three-day release age.
 - NuGet packages come from nuget.org only (`nuget.config`), at exact versions

@@ -16,15 +16,16 @@ who holds which credential, and how decisions are made.
 | --- | --- |
 | Repository administration, rulesets, settings | @AdCodicem (multi-factor authentication required) |
 | Renovate GitHub App `adcodicem-renovate`, ID 5953776 (dependency updates) | Owned by @AdCodicem; exempt from the `main-human-gates` ruleset; its key lives in the `AdCodicem/renovate` runner |
+| Release GitHub App `adcodicem-release`, ID 5993342 (pushes the changelog commit and the tag, creates the GitHub release) | Owned by @AdCodicem, shared by the account's repositories; permissions Contents and Pull requests, read and write; on the bypass list of the `main` ruleset; its key is the secret `RELEASE_APP_PRIVATE_KEY` of the `release` environment only |
+| `release` environment (the only place a release credential exists) | Limited to `main`; required reviewer @AdCodicem, who approves each release; holds `RELEASE_APP_CLIENT_ID` (variable) and `RELEASE_APP_PRIVATE_KEY` (secret) |
+| Container registry `ghcr.io/adcodicem/panoptic` | Written by the `publish` job of `release.yml` only, with the run's own token (`packages: write`), after approval; no stored registry credential |
 | Private vulnerability reports and security advisories | @AdCodicem |
 
 No other person has write access. Access is reviewed when this page changes.
 
-The repository publishes nothing yet, so it has no `release` environment, no
-registry credential and no secret of its own. The release GitHub App
-`adcodicem-release` (ID 5993342, shared by the account's repositories) and the
-`release` environment are added to this table by the pull request that adds
-the release workflow, in milestone [M01](docs/milestones/M01.md).
+A release is published by `release.yml` only: dispatched from `main` by the
+maintainer, approved by the maintainer in the `release` environment. No other
+workflow holds a credential that can write to the repository or the registry.
 
 ## Granting access
 

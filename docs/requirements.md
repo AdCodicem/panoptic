@@ -445,6 +445,7 @@ that are costly to reverse have a decision record.
 | D56 | Solution structure | A modular monolith: one module per business area, reached through its contracts only, enforced by architecture tests; Minimal APIs and Mediator | [0011](adr/0011-solution-structure.md) |
 | D57 | Interface foundations | Vite and pnpm; Mantine with one theme file; i18next with typed catalogs; Vitest, Playwright and axe for WCAG 2.2 AA; current and previous versions of the evergreen browsers | [0012](adr/0012-interface-foundations.md) |
 | D58 | Database migrations | One PostgreSQL schema per module; committed code-first migrations applied by `Panoptic.Server migrate` once per deployment; the server never changes the schema and is not ready while a migration is pending | [0013](adr/0013-database-migrations.md) |
+| D59 | Releases | Merging publishes nothing; a dispatch approved in the `release` environment pushes to GHCR the image the run built, scanned and started, attested (provenance and SBOM); semantic-release versions in 0.x; immutable releases | [0015](adr/0015-release-pipeline.md) |
 
 ## Assumptions of the framing
 

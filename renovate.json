@@ -94,6 +94,17 @@
         "major"
       ],
       "automerge": false
+    },
+    {
+      "description": "The root package.json is the release tooling (semantic-release): never shipped, so build(deps), which releases nothing.",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchFileNames": [
+        "package.json"
+      ],
+      "semanticCommitType": "build",
+      "groupName": "release tooling"
     }
   ],
   "customManagers": [

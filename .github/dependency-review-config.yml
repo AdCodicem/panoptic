@@ -33,6 +33,10 @@ allow-dependencies-licenses:
   # CC-BY-4.0, a license for data: the browser compatibility table the build
   # tools read. Build-time only, never in the bundle.
   - pkg:npm/caniuse-lite
+  # CC0-1.0 and CC-BY-3.0, licenses for data: the SPDX license identifier
+  # and exception lists the release tooling reads. Never shipped.
+  - pkg:npm/spdx-license-ids
+  - pkg:npm/spdx-exceptions
 # Advisories that do not affect this project, each with its reason, and a VEX
 # statement published as SECURITY.md says:
 # allow-ghsas:

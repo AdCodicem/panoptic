@@ -14,8 +14,8 @@ what they find; it deliberately writes no analyzer of its own.
 Milestone M01 (`docs/milestones/M01.md`) is laying the walking skeleton: the
 server answers its health, its version and its OpenAPI description, serves
 the web interface (one translated screen) and owns one table, and CI builds,
-scans and starts its image and its Docker Compose deployment; the release
-pipeline arrives with its next slice.
+scans and starts its image and its Docker Compose deployment, and
+`release.yml` publishes that image to GHCR on an approved dispatch.
 
 ## Commands
 
@@ -46,6 +46,7 @@ docker build -t panoptic:dev . && .github/scripts/container_smoke.sh panoptic:de
 
 pre-commit run --all-files          # every hook lint.yml runs
 gh actions-lock --no-narrow         # after changing a `uses:` in a workflow
+npm ci --ignore-scripts && node .github/scripts/next-version.mjs   # the version the next release would get (needs every tag)
 python3 .github/scripts/sync_tracking.py --repo AdCodicem/panoptic labels milestones dependencies   # plan only
 ```
 
@@ -60,12 +61,19 @@ credential, Grype scan failing on high and critical, smoke test) and
 ## Rules
 
 - Pull request titles are Conventional Commits, because the squash commit
-  will decide the next version once M01 adds semantic-release (`feat` a
-  minor, `fix` and `perf` a patch, the rest nothing).
+  decides the next version (`.releaserc.json`: `feat` a minor, `fix` and
+  `perf` a patch, a breaking change a minor while in 0.x, the rest nothing).
 - Every commit is signed off (`git commit -s`): the `dco` job of `ci.yml`
   fails a pull request with an unsigned commit.
-- Never bump a version or write a changelog by hand: semantic-release will
-  own both.
+- Never bump a version or write a changelog by hand: semantic-release owns
+  both (`CHANGELOG.md`, the tags). The version lives in tags only; the image
+  build stamps it (`--build-arg VERSION`).
+- Merging publishes nothing, and no workflow but `release.yml` may hold a
+  release credential: its `publish` job builds nothing and runs no
+  third-party build step; what it pushes is the archive `ci.yml` built,
+  checked by checksum.
+- The root `package.json` is the release tooling only (`npm ci
+  --ignore-scripts`); the interface's packages live in `src/web` (pnpm).
 - Workflows pin actions by full SHA and are locked in
   `.github/workflows/actions.lock`: after changing a `uses:`, run
   `gh actions-lock --no-narrow`, since without the flag it rewrites the SHA
@@ -192,6 +200,7 @@ docs/roadmap.md               the milestones; docs/milestones/ holds their speci
 docs/adr/                     decision records
 docs/security-assessment.md   threats and attack surface
 ARCHITECTURE.md               the target architecture
+package.json, .releaserc.json the release tooling (semantic-release); .github/workflows/release.yml runs it
 Dockerfile                    the image: the server with the built interface
 deploy/compose/               the Docker Compose deployment, with its README
 .github/                      workflows, issue forms, labels.json, scripts/ (sync_tracking.py, container_smoke.sh, compose_smoke.sh)

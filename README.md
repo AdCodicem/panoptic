@@ -8,8 +8,8 @@ Panoptic is a self-hosted platform that gives an IT department one view of its
 whole portfolio of software projects, across a company and its subsidiaries:
 architecture, technologies, licenses, code quality and security.
 
-> **Status: walking skeleton in progress.** No release exists yet and there is
-> nothing to install. The repository holds the competitive benchmark, the
+> **Status: walking skeleton in progress.** No release exists yet: Panoptic is
+> installed from source. The repository holds the competitive benchmark, the
 > requirements, the decisions taken so far, the roadmap, and the server and
 > web interface that milestone [M01](docs/milestones/M01.md) is turning into
 > a first runnable version: today they answer their health and their version.
@@ -58,7 +58,7 @@ The full list, with the decisions behind it, is in the
 ## Install
 
 No release exists yet, so there is no image to pull: for now Panoptic is
-installed from source. With Docker and its Compose plugin, from a clone of
+installed from source ([from a release](#from-a-release) once there is one). With Docker and its Compose plugin, from a clone of
 this repository:
 
 ```bash
@@ -72,9 +72,28 @@ version it runs. A database password is generated at the first start; none
 ships. Settings, upgrades and removal are in
 [deploy/compose](deploy/compose/README.md).
 
-Panoptic has no sign-in yet: keep it on your machine. A published image, a
-Helm chart and a scanner for continuous integration pipelines follow
+Panoptic has no sign-in yet: keep it on your machine. A Helm chart and a
+scanner for continuous integration pipelines follow
 ([roadmap](docs/roadmap.md)).
+
+### From a release
+
+Each release publishes the image `ghcr.io/adcodicem/panoptic:<version>`, with
+a signed build provenance and SBOM. Pull it, check with the
+[GitHub CLI](https://cli.github.com/) that this repository's release workflow
+built it, then start the same Compose file with it:
+
+```bash
+docker pull ghcr.io/adcodicem/panoptic:<version>
+gh attestation verify oci://ghcr.io/adcodicem/panoptic:<version> \
+  --repo AdCodicem/panoptic \
+  --signer-workflow AdCodicem/panoptic/.github/workflows/release.yml
+PANOPTIC_IMAGE=ghcr.io/adcodicem/panoptic:<version> \
+  docker compose --file deploy/compose/compose.yaml up --detach --wait --no-build
+```
+
+[SECURITY.md](SECURITY.md#verifying-a-release) says what the verification
+proves.
 
 ## Documentation
 
@@ -88,12 +107,12 @@ Helm chart and a scanner for continuous integration pipelines follow
 
 ## Versioning
 
-Panoptic will follow [Semantic Versioning](https://semver.org/). Releases and
-their notes will be generated from
-[Conventional Commits](https://www.conventionalcommits.org/); pull request
-titles already follow them, so the history is ready when the release pipeline
-arrives with milestone M01. While the version is 0.x, a minor release may
-contain breaking changes.
+Panoptic follows [Semantic Versioning](https://semver.org/). Versions and
+release notes are computed by semantic-release from the
+[Conventional Commits](https://www.conventionalcommits.org/) on `main`, when
+the maintainer dispatches and approves a release; merging alone publishes
+nothing. While the version is 0.x, a minor release may contain breaking
+changes.
 
 ## Contributing
 
