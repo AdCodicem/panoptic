@@ -30,7 +30,12 @@ probe() {
   echo "$version" | jq --exit-status '.version | test("^[0-9]+\\.[0-9]+\\.[0-9]+")' > /dev/null || fail "unexpected version: $version"
   [ "$(curl --fail --silent --show-error "$base/health/ready")" = "Healthy" ] || fail "the server is not ready"
   [ "$(curl --fail --silent --show-error "$base/health/live")" = "Healthy" ] || fail "the server is not alive"
-  curl --fail --silent --show-error "$base/" | grep --quiet '<div id="root">' || fail "the interface's page is not served"
+  page="$(curl --fail --silent --show-error "$base/")" || fail "the interface's page is not served"
+  echo "$page" | grep --quiet '<div id="root">' || fail "the interface's page is not served"
+  # The script the page names is in the image: the interface was built into it.
+  script="$(echo "$page" | grep --only-matching '/assets/[^"]*\.js' | head -n 1)"
+  [ -n "$script" ] || fail "the page names no script"
+  curl --fail --silent --show-error --output /dev/null "$base$script" || fail "the interface's script $script is not served"
 }
 
 echo "First start: one command..."

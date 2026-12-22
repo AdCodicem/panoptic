@@ -8,8 +8,9 @@
 set -euo pipefail
 
 image="${1:?usage: container_smoke.sh <image>}"
-# The PostgreSQL line the deployment files ship.
-postgres_image="postgres:18-alpine"
+# The PostgreSQL image the deployment file ships, read from it.
+postgres_image="$(sed -n 's/^ *image: &postgres-image *//p' deploy/compose/compose.yaml)"
+[ -n "$postgres_image" ] || { echo "FAILED: no PostgreSQL image in deploy/compose/compose.yaml" >&2; exit 1; }
 network="panoptic-smoke"
 connection="Host=panoptic-smoke-db;Database=panoptic;Username=panoptic;Password=smoke-test-only"
 
@@ -31,7 +32,7 @@ hardened=(--read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileg
 docker network create "$network" > /dev/null
 docker run --detach --name panoptic-smoke-db --network "$network" \
   --env POSTGRES_DB=panoptic --env POSTGRES_USER=panoptic --env POSTGRES_PASSWORD=smoke-test-only \
-  --health-cmd "pg_isready --username panoptic --dbname panoptic" --health-interval 2s --health-retries 30 \
+  --health-cmd "pg_isready --host 127.0.0.1 --username panoptic --dbname panoptic" --health-interval 2s --health-retries 30 \
   "$postgres_image" > /dev/null
 
 echo "Waiting for PostgreSQL..."
