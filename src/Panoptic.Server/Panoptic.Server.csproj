@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Modules\Organization\Panoptic.Organization\Panoptic.Organization.csproj" />
+  </ItemGroup>
+
+</Project>

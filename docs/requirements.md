@@ -388,6 +388,7 @@ were specified). Those that are costly to reverse have a decision record.
 | D46 | Inheritance of the technology framework (A7) | Bounds set by the upper level, entry by entry, as for policies: locked, stricter only, or free. Lower levels add zones and technologies of their own | |
 | D47 | Blocking on the technology framework (A8) | Compliance is a measure. Failing a pull request on a forbidden technology is a policy condition, absent from the default policy, that each level of the tree can set within the bounds of POL-2 | |
 | D48 | Dossier against analysis (A9) | Differences are shown, and an opinion on a dossier the code no longer matches is marked as outdated | |
+| D49 | Solution structure | A modular monolith: one module per business area, reached through its contracts only, enforced by architecture tests; Minimal APIs and Mediator | [0011](adr/0011-solution-structure.md) |
 
 ## Assumptions of the framing
 

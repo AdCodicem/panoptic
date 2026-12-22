@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- Modules register services and, later, map endpoints: the shared framework, no package. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\Panoptic.SharedKernel\Panoptic.SharedKernel.csproj" />
+  </ItemGroup>
+
+</Project>

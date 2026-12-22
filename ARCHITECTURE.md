@@ -1,9 +1,10 @@
 # Architecture
 
-The target shape of Panoptic. **Nothing described here is built yet**: the
-repository is at its framing stage, and this page is the map the first
-milestones follow. It is updated by the pull request that makes any part of it
-real or different. The reasons behind each choice are in the
+The target shape of Panoptic. **Most of what is described here is not built
+yet**: milestone [M01](docs/milestones/M01.md) is laying the skeleton, and the
+[Layout](#layout) section says what exists today. This page is the map the
+milestones follow, updated by the pull request that makes any part of it real
+or different. The reasons behind each choice are in the
 [decision records](docs/adr/); the scope is in the
 [requirements](docs/requirements.md).
 
@@ -106,17 +107,35 @@ architecture dossier.
 
 ## Layout
 
-No source code yet. The layout below is the one milestone
-[M01](docs/milestones/M01.md) creates; today only `docs/` and `.github/`
-exist.
+What exists today: an empty .NET 11 solution (`Panoptic.slnx`), a modular
+monolith whose rules are in
+[ADR 0011](docs/adr/0011-solution-structure.md). The server starts and serves
+nothing yet; the web interface, the database, the image and `deploy/` arrive
+with the next slices of [M01](docs/milestones/M01.md).
 
 ```text
-src/          the server, the workers, the scanner and the web interface
-tests/        unit, integration and architecture tests, mirroring src/
-deploy/       docker-compose and Helm chart
+src/
+  Panoptic.Server/                      the server host: composition root
+  Modules/Organization/Panoptic.Organization/   the first module (empty): tenants, organization tree, projects
+  Shared/Panoptic.SharedKernel/         domain primitives shared by every module (TenantId)
+tests/
+  Panoptic.SharedKernel.UnitTests/      unit tests
+  Panoptic.ArchitectureTests/           the module boundaries, as tests
 docs/         requirements, benchmark, roadmap, milestones, decision records
 .github/      workflows, issue forms, labels, the tracking script
 ```
+
+Dependency rules, enforced by `tests/Panoptic.ArchitectureTests`:
+
+- A module (`src/Modules/<Module>/`) references `src/Shared/` and other
+  modules' `Panoptic.<Module>.Contracts` projects only.
+- A module's implementation project has one public type, `<Module>Module`;
+  the rest is `internal`.
+- Only a host references a module's implementation project.
+
+Where a new feature goes: in the module that owns its data, one folder per
+use case; a new module only when a milestone brings a new business area, with
+its `Add<Module>Module` call in `src/Panoptic.Server/Program.cs`.
 
 ## Related repositories
 
@@ -127,8 +146,17 @@ maintainer's account for its dependency updates only:
 
 ## Dependencies
 
-- Third-party code enters through the package managers of each ecosystem,
-  with lock files, and is updated by Renovate after a three-day release age.
+- Third-party code enters through the package managers of each ecosystem
+  and is updated by Renovate after a three-day release age.
+- NuGet packages come from nuget.org only (`nuget.config`), at exact versions
+  held in `Directory.Packages.props`, transitive ones included when pinned.
+  The build audits them, transitive ones included, and fails on any known
+  vulnerability (`NuGetAudit` with warnings as errors). There is no NuGet
+  lock file: the implicit framework references move with the SDK, which
+  `global.json` pins.
+- One dependency is outside the license allow list:
+  `Microsoft.Testing.Extensions.CodeCoverage` (Microsoft's license terms), a
+  test-time coverage tool that never ships with the product.
 - A pull request that adds a dependency with a known vulnerability, a malware
   advisory or a license outside `.github/dependency-review-config.yml` fails
   the `dependency-review` job.

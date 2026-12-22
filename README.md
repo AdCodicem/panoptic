@@ -8,10 +8,11 @@ Panoptic is a self-hosted platform that gives an IT department one view of its
 whole portfolio of software projects, across a company and its subsidiaries:
 architecture, technologies, licenses, code quality and security.
 
-> **Status: framing.** No release exists yet and there is nothing to install.
-> The repository holds the competitive benchmark, the requirements, the
-> decisions taken so far and the roadmap. The first code arrives with
-> milestone [M01](docs/milestones/M01.md).
+> **Status: walking skeleton in progress.** No release exists yet and there is
+> nothing to install. The repository holds the competitive benchmark, the
+> requirements, the decisions taken so far, the roadmap and the empty .NET
+> solution that milestone [M01](docs/milestones/M01.md) is turning into a
+> first runnable version.
 
 ## Why
 

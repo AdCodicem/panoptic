@@ -1,0 +1,31 @@
+<Project>
+
+  <!--
+    Central Package Management: every package version lives here, projects write
+    <PackageReference Include="Name" /> without a version. Renovate updates this
+    file.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!--
+      Transitive pinning lets a PackageVersion entry raise a transitive dependency
+      (to pull a fix for an advisory, for example).
+    -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup Label="Domain">
+    <PackageVersion Include="AdCodicem.ValueObjects" Version="1.0.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Tests">
+    <!-- xUnit v3 runs on Microsoft.Testing.Platform; no Microsoft.NET.Test.Sdk is needed. -->
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+    <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+    <PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
+    <PackageVersion Include="AdCodicem.ValueObjects.Testing" Version="1.0.0" />
+    <PackageVersion Include="TngTech.ArchUnitNET" Version="0.13.5" />
+    <PackageVersion Include="TngTech.ArchUnitNET.xUnitV3" Version="0.13.5" />
+  </ItemGroup>
+
+</Project>
