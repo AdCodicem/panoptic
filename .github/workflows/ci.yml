@@ -60,6 +60,11 @@ jobs:
         with:
           global-json-file: global.json
 
+      # dotnet-ef, and the Aspire CLI the development AppHost builds with
+      # (docs/adr/0014-local-development-with-aspire.md).
+      - name: Restore the tools
+        run: dotnet tool restore
+
       - name: Restore
         run: dotnet restore
 
@@ -77,7 +82,6 @@ jobs:
       # (docs/adr/0013-database-migrations.md).
       - name: Check that no migration is missing
         run: |
-          dotnet tool restore
           dotnet ef migrations has-pending-model-changes \
             --project src/Modules/Organization/Panoptic.Organization \
             --startup-project src/Panoptic.Server \
@@ -85,7 +89,9 @@ jobs:
 
       # Microsoft.Testing.Platform mode (global.json `test.runner`). The
       # architecture tests run here with the unit tests, and the integration
-      # tests against a PostgreSQL container (Testcontainers).
+      # tests against a PostgreSQL container: the server hosted in the test
+      # process (Testcontainers), and the whole application started through
+      # the development AppHost (Aspire).
       - name: Test
         run: >-
           dotnet test --configuration Release --no-build

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Development only: starts the application and its dependencies on a
+       developer's machine. Nothing that ships references this project. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UserSecretsId>4741ef21-64b7-4dec-bd0a-2c8eac0057b5</UserSecretsId>
+    <IsPackable>false</IsPackable>
+    <IsPublishable>false</IsPublishable>
+    <!-- The Aspire CLI (dashboard, orchestrator) comes from the local tool
+         manifest, dotnet-tools.json: nothing to install by hand, and one
+         pinned version for everyone. -->
+    <AspireCliInvocationMode>Dnx</AspireCliInvocationMode>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
+    <PackageReference Include="Aspire.Hosting.JavaScript" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" />
+  </ItemGroup>
+
+</Project>

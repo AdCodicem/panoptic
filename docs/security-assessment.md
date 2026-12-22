@@ -43,7 +43,7 @@ Every way untrusted input reaches code that runs with someone's privileges.
 
 | Entry point | Input | Runs with | Critical path and protection |
 | --- | --- | --- | --- |
-| Pull requests (`ci.yml`, `lint.yml`, `codeql.yml`) | Untrusted code, titles, branch names; the code is built and its tests run, with packages restored from nuget.org and the npm registry, a browser downloaded by Playwright and a PostgreSQL image pulled from Docker Hub by the integration tests | A read-only token, no secret | No `pull_request_target`; untrusted values through `env:` only; zizmor, CodeQL and dependency review; `gate` required before merge |
+| Pull requests (`ci.yml`, `lint.yml`, `codeql.yml`) | Untrusted code, titles, branch names; the code is built and its tests run, with packages restored from nuget.org and the npm registry, a browser downloaded by Playwright, the .NET local tools (`dotnet-ef`, the Aspire CLI) restored from nuget.org and a PostgreSQL image pulled from Docker Hub by the integration tests | A read-only token, no secret | No `pull_request_target`; untrusted values through `env:` only; zizmor, CodeQL and dependency review; `gate` required before merge |
 | Tracking workflow (`tracking.yml`) | Issue bodies | `issues: write` | Only bodies of issues opened by the owner, a member or a collaborator are read; the script parses them as text and runs nothing from them |
 | Renovate | Package registries' metadata | The Renovate App | Three-day release age, required checks before its merges, dependency review |
 | Release (*planned, M01*) | A dispatch on `main` | The release App and the registry's OIDC, after approval | Builds in a credential-free job; approval in `release`; attestations; immutable releases |

@@ -363,7 +363,7 @@ were specified). Those that are costly to reverse have a decision record.
 | D21 | Compliance frameworks | ISO/IEC 27001, OWASP and CWE, European regulation, PCI DSS and SOC 2 | |
 | D22 | Additional indicators | Obsolescence, repository health scorecards, hotspots and knowledge risk, delivery metrics | |
 | D23 | SBOM storage | Panoptic's own model, with an optional Dependency-Track connector | [0006](adr/0006-own-inventory-model.md) |
-| D24 | Local development | Aspire: one command starts the server, the interface, PostgreSQL and an identity provider. Production deliverables stay docker-compose and Helm | |
+| D24 | Local development | Aspire: one command starts the server, the interface, PostgreSQL and an identity provider. Production deliverables stay docker-compose and Helm | [0014](adr/0014-local-development-with-aspire.md) |
 | D25 | Interface components | Mantine | |
 | D26 | Roles | Predefined roles, and custom roles from the first version of access control (M02) | [0008](adr/0008-access-control-model.md) |
 | D27 | Identity providers | Keycloak in the automated tests and the demonstration setup; a configuration guide for Microsoft Entra ID | |

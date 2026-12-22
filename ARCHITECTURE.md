@@ -121,8 +121,10 @@ authentication yet: nothing it serves is business data. The image and
 
 ```text
 src/
+  Panoptic.AppHost/                     development only: starts PostgreSQL, the migrations, the server and the interface (Aspire)
   Panoptic.Server/                      the server host: composition root, health, version, OpenAPI, the `migrate` command
   Modules/Organization/Panoptic.Organization/   the first module: tenants (then the organization tree, projects), its context and migrations
+  Shared/Panoptic.ServiceDefaults/      what every service gets: OpenTelemetry, resilience, service discovery
   Shared/Panoptic.SharedKernel/         domain primitives shared by every module (TenantId, TenantOwned)
   web/                                  the web interface: React, TypeScript, Mantine (pnpm, Vite)
     src/theme.ts                        the one place the look is decided
@@ -134,6 +136,7 @@ tests/
   Panoptic.SharedKernel.UnitTests/      unit tests
   Panoptic.ArchitectureTests/           the module boundaries and the tenant identifier of every table, as tests
   Panoptic.Server.IntegrationTests/     the server against a real PostgreSQL (Testcontainers)
+  Panoptic.AppHost.IntegrationTests/    the whole application started through the AppHost
 docs/         requirements, benchmark, roadmap, milestones, decision records
 .github/      workflows, issue forms, labels, the tracking script
 ```
@@ -171,9 +174,15 @@ maintainer's account for its dependency updates only:
   (`src/web/pnpm-lock.yaml`) that CI installs frozen. pnpm refuses a version
   less than a day old, an install script nobody approved (none is), and a
   package that lost the provenance it had (`trustPolicy: no-downgrade`).
-- The integration tests pull one container image, `postgres` from Docker
-  Hub, pinned by tag in `tests/Panoptic.Server.IntegrationTests/PostgresFixture.cs`
-  and updated by Renovate. It runs on the test machine only and never ships.
+- The integration tests and the development AppHost pull one container
+  image, `postgres` from Docker Hub, pinned by tag in
+  `tests/Panoptic.Server.IntegrationTests/PostgresFixture.cs` and
+  `src/Panoptic.AppHost/AppHost.cs` and updated by Renovate. It runs on the
+  test or development machine only and never ships.
+- Development tools are .NET local tools pinned in `dotnet-tools.json`
+  (`dotnet-ef`, the Aspire CLI) and restored from nuget.org. Aspire and its
+  packages are used by `src/Panoptic.AppHost` only and are not in the image
+  ([ADR 0014](docs/adr/0014-local-development-with-aspire.md)).
 - The PostgreSQL driver (Npgsql) is under the PostgreSQL license, a
   permissive license on the allow list.
 - Two dependencies are exempt by name from the license allow list:

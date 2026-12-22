@@ -24,11 +24,12 @@ dotnet build --configuration Release --no-restore      # warnings are errors
 dotnet test --configuration Release --no-build         # unit, architecture and integration tests (PostgreSQL in Docker)
 dotnet test --project tests/Panoptic.ArchitectureTests # one test project
 dotnet format whitespace --folder --verify-no-changes  # the format check of CI; drop the flag to fix
-dotnet tool restore                                    # once: dotnet-ef
+dotnet tool restore                                    # once: dotnet-ef and the Aspire CLI (`dotnet aspire`)
 dotnet ef migrations add <Name> --project src/Modules/Organization/Panoptic.Organization \
   --startup-project src/Panoptic.Server --output-dir Persistence/Migrations
-dotnet run --project src/Panoptic.Server -- migrate    # apply the migrations (ConnectionStrings__panoptic)
-dotnet run --project src/Panoptic.Server               # the server, http://localhost:5096
+dotnet run --project src/Panoptic.AppHost              # everything: PostgreSQL, migrations, server, interface, dashboard (Docker)
+dotnet run --project src/Panoptic.Server -- migrate    # without Aspire: apply the migrations (ConnectionStrings__panoptic)
+dotnet run --project src/Panoptic.Server               # without Aspire: the server, http://localhost:5096
 
 cd src/web                          # the web interface; Node.js from .nvmrc, pnpm from package.json
 pnpm install --frozen-lockfile
@@ -85,6 +86,11 @@ left `src/web/src/api/openapi.json` unchanged, and the pnpm scripts as the
 - Every table that holds business data carries a tenant identifier
   (`docs/adr/0007-single-tenant-first-tenant-ready-model.md`): derive the
   entity from `TenantOwned`, or `TenantOwnershipTests` fails.
+- Aspire is for development only: `src/Panoptic.AppHost` is the only project
+  with an `Aspire.*` package and nothing references it
+  (`docs/adr/0014-local-development-with-aspire.md`); `DevelopmentOnlyTests`
+  fails otherwise. A new service gets `builder.AddServiceDefaults()` and a
+  line in `AppHost.cs`.
 - The server never changes the schema: a model change ships with its
   migration, applied by `Panoptic.Server migrate`
   (`docs/adr/0013-database-migrations.md`). Never edit a released migration.
@@ -158,7 +164,7 @@ same pull request:
 ## Layout
 
 ```text
-Panoptic.slnx                 the .NET solution: src/ (host, Modules/, Shared/) and tests/
+Panoptic.slnx                 the .NET solution: src/ (host, development AppHost, Modules/, Shared/) and tests/
 src/web/                      the web interface (React, TypeScript, Mantine), outside the solution
 Directory.Build.props         settings shared by every project; Directory.Packages.props holds every version
 docs/requirements.md          what the product must do, with stable identifiers
@@ -173,8 +179,15 @@ ARCHITECTURE.md               the target architecture
 ## Known traps
 
 - A cloud session has no Docker: start a local PostgreSQL and set
-  `PANOPTIC_TEST_POSTGRES` (and `ConnectionStrings__panoptic` for the
-  end-to-end tests), or the integration tests are skipped.
+  `PANOPTIC_TEST_POSTGRES` and `ConnectionStrings__panoptic` (the AppHost,
+  its test and the end-to-end tests use the latter), or the integration tests
+  are skipped.
+- The AppHost builds with the Aspire CLI through `dnx`, which sits next to
+  `dotnet`: ASPIRE009 means `dnx` is not on the `PATH` (in a cloud session,
+  `export PATH=$HOME/.dotnet:$PATH`).
+- `dotnet run --project src/Panoptic.AppHost` hands over to `aspire run` and
+  keeps running: stop it with `dotnet aspire stop`; `dotnet aspire describe`
+  and `dotnet aspire otel traces server` read its state and telemetry.
 - `dotnet package add --no-restore` writes `Version="*"` to
   `Directory.Packages.props`: pass `--version` or restore.
 
