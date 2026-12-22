@@ -5,6 +5,11 @@ using Panoptic.Server.Features.Version;
 using Panoptic.Server.Hosting;
 using Panoptic.ServiceDefaults;
 
+if (HealthcheckCommand.IsRequested(args))
+{
+    return await HealthcheckCommand.RunAsync(CancellationToken.None).ConfigureAwait(false);
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Telemetry, resilience and service discovery, from standard configuration.
@@ -37,7 +42,7 @@ var app = builder.Build();
 if (MigrateCommand.IsRequested(args))
 {
     await MigrateCommand.RunAsync(app, CancellationToken.None).ConfigureAwait(false);
-    return;
+    return 0;
 }
 
 app.UseExceptionHandler();
@@ -63,3 +68,4 @@ app.MapGroup("/api/v1").MapGetVersion();
 app.MapWebInterface();
 
 await app.RunAsync().ConfigureAwait(false);
+return 0;

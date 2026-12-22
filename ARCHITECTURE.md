@@ -116,8 +116,13 @@ and its OpenAPI description (`/openapi/v1.json`), serves the built interface
 from its web root under a strict Content-Security-Policy, and owns one table,
 `organization.tenants`, created by the `migrate` command
 ([ADR 0013](docs/adr/0013-database-migrations.md)). There is no
-authentication yet: nothing it serves is business data. The image and
-`deploy/` arrive with the next slices of [M01](docs/milestones/M01.md).
+authentication yet: nothing it serves is business data. The `Dockerfile` builds the one image a deployment runs: the server with the
+built interface as its web root, on a chiseled ASP.NET Core base (no shell,
+no package manager), as a non-root user, listening on port 8080, with
+`migrate` and `healthcheck` as commands of the same binary. CI builds, scans
+and starts it on every pull request; nothing publishes it yet. `deploy/` and
+the release pipeline arrive with the next slices of
+[M01](docs/milestones/M01.md).
 
 ```text
 src/
@@ -179,6 +184,11 @@ maintainer's account for its dependency updates only:
   `tests/Panoptic.Server.IntegrationTests/PostgresFixture.cs` and
   `src/Panoptic.AppHost/AppHost.cs` and updated by Renovate. It runs on the
   test or development machine only and never ships.
+- The image's base images (`node` from Docker Hub for the build,
+  `dotnet/sdk` and `dotnet/aspnet` from the Microsoft Artifact Registry) are
+  pinned by tag and digest in the `Dockerfile` and updated by Renovate. Only
+  the ASP.NET Core runtime image and the published server reach the final
+  image.
 - Development tools are .NET local tools pinned in `dotnet-tools.json`
   (`dotnet-ef`, the Aspire CLI) and restored from nuget.org. Aspire and its
   packages are used by `src/Panoptic.AppHost` only and are not in the image

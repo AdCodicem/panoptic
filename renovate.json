@@ -70,6 +70,30 @@
         "/^Aspire\\./i"
       ],
       "groupName": "Aspire"
+    },
+    {
+      "description": "Node.js in .nvmrc and the node image the Dockerfile builds the interface with are one version.",
+      "matchPackageNames": [
+        "node"
+      ],
+      "matchDatasources": [
+        "docker",
+        "node-version"
+      ],
+      "groupName": "Node.js"
+    },
+    {
+      "description": "The .NET images of the Dockerfile follow the SDK of global.json: a new major goes with a framework upgrade (docs/adr/0003-technology-stack.md), never merged unattended.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "mcr.microsoft.com/dotnet/**"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
     }
   ],
   "customManagers": [

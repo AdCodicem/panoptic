@@ -13,8 +13,9 @@ what they find; it deliberately writes no analyzer of its own.
 
 Milestone M01 (`docs/milestones/M01.md`) is laying the walking skeleton: the
 server answers its health, its version and its OpenAPI description, serves
-the web interface (one translated screen) and owns one table; the image, the
-deployment files and the release pipeline arrive with its next slices.
+the web interface (one translated screen) and owns one table, and CI builds,
+scans and starts its image; the deployment files and the release pipeline
+arrive with its next slices.
 
 ## Commands
 
@@ -40,6 +41,8 @@ pnpm run api:generate               # src/api/schema.d.ts from openapi.json, aft
 pnpm run test:e2e --trace off       # Playwright and axe, against the production build served by the .NET server
 cd ../..
 
+docker build -t panoptic:dev . && .github/scripts/container_smoke.sh panoptic:dev   # the image, started as CI starts it
+
 pre-commit run --all-files          # every hook lint.yml runs
 gh actions-lock --no-narrow         # after changing a `uses:` in a workflow
 python3 .github/scripts/sync_tracking.py --repo AdCodicem/panoptic labels milestones dependencies   # plan only
@@ -48,8 +51,9 @@ python3 .github/scripts/sync_tracking.py --repo AdCodicem/panoptic labels milest
 CI runs the first five as the `dotnet-build` and `dotnet-format` jobs of
 `ci.yml`, with `--coverage --coverage-output-format cobertura` on the tests,
 `dotnet ef migrations has-pending-model-changes` and a check that the build
-left `src/web/src/api/openapi.json` unchanged, and the pnpm scripts as the
-`web-*` jobs.
+left `src/web/src/api/openapi.json` unchanged, the pnpm scripts as the
+`web-*` jobs, and the image as the `container-*` jobs (build without a
+credential, Grype scan failing on high and critical, smoke test).
 
 ## Rules
 
@@ -86,6 +90,12 @@ left `src/web/src/api/openapi.json` unchanged, and the pnpm scripts as the
 - Every table that holds business data carries a tenant identifier
   (`docs/adr/0007-single-tenant-first-tenant-ready-model.md`): derive the
   entity from `TenantOwned`, or `TenantOwnershipTests` fails.
+- The `Dockerfile` copies project files by name before restoring: add a new
+  project the server references to its `COPY` lines. Base images stay pinned
+  by digest; the final stage stays chiseled and non-root.
+- A vulnerability the image scan reports is fixed (a newer base or package);
+  one that does not apply is ignored in `.grype.yaml` with its reason and a
+  date, never by raising `severity-cutoff`.
 - Aspire is for development only: `src/Panoptic.AppHost` is the only project
   with an `Aspire.*` package and nothing references it
   (`docs/adr/0014-local-development-with-aspire.md`); `DevelopmentOnlyTests`
@@ -173,7 +183,8 @@ docs/roadmap.md               the milestones; docs/milestones/ holds their speci
 docs/adr/                     decision records
 docs/security-assessment.md   threats and attack surface
 ARCHITECTURE.md               the target architecture
-.github/                      workflows, issue forms, labels.json, scripts/sync_tracking.py
+Dockerfile                    the image: the server with the built interface
+.github/                      workflows, issue forms, labels.json, scripts/ (sync_tracking.py, container_smoke.sh)
 ```
 
 ## Known traps
