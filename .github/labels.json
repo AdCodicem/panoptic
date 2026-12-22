@@ -12,7 +12,7 @@
   { "name": "area: engines", "color": "c5def5", "description": "The orchestrated open-source engines, their rule packs and knowledge bases" },
   { "name": "area: policies", "color": "c5def5", "description": "Policies, quality gates, scorecards and compliance mappings" },
   { "name": "area: connectors", "color": "c5def5", "description": "Source platforms (GitHub, GitLab, Azure DevOps) and outbound integrations" },
-  { "name": "area: architecture", "color": "c5def5", "description": "Architecture diagrams, external systems and the landscape map" },
+  { "name": "area: architecture", "color": "c5def5", "description": "Architecture diagrams, technology framework, external systems and the landscape map" },
   { "name": "area: deploy", "color": "c5def5", "description": "Container images, docker-compose, Helm chart, air-gapped packaging" },
   { "name": "area: docs", "color": "c5def5", "description": "Documentation, decision records, roadmap and specifications" },
   { "name": "area: ci", "color": "c5def5", "description": "Workflows, release pipeline, repository tooling" }
