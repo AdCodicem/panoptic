@@ -44,7 +44,8 @@ COPY --from=web /src/web/dist/ /app/wwwroot/
 
 # The runtime: chiseled Ubuntu with ASP.NET Core, no shell, no package
 # manager, a non-root user. "extra" adds ICU and time zone data.
-FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled-extra@sha256:62902a8f21a98ade71a906ba685357939da9c385528ca7b36a3708f04e676e7f AS final
+# DEMONSTRATION, NEVER MERGED: a five-year-old base, to show the scan failing.
+FROM mcr.microsoft.com/dotnet/aspnet:6.0.0-bullseye-slim AS final
 WORKDIR /app
 COPY --from=build /app/ ./
 ENV ASPNETCORE_HTTP_PORTS=8080
@@ -52,7 +53,7 @@ EXPOSE 8080
 # The non-root user of the base image (UID 1654), stated so that a scanner
 # and a reader see it. The image writes nothing: run it with a read-only root
 # file system and a tmpfs on /tmp.
-USER $APP_UID
+USER 1654
 # No shell and no curl in the image: the server checks itself.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD ["dotnet", "Panoptic.Server.dll", "healthcheck"]
