@@ -14,7 +14,7 @@ namespace Panoptic.Server.IntegrationTests;
 public sealed class PostgresFixture : IAsyncLifetime
 {
     // The PostgreSQL line the deployment files ship (deploy/, milestone M01).
-    private const string Image = "postgres:18-alpine";
+    private const string Image = "postgres:19-alpine";
 
     private const string ExistingServerVariable = "PANOPTIC_TEST_POSTGRES";
 

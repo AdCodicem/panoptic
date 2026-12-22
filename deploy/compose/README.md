@@ -49,7 +49,7 @@ yet, so it cannot know the request arrived over HTTPS.
 ## Upgrade
 
 ```bash
-docker compose --file deploy/compose/compose.yaml exec db pg_dump --username panoptic --format custom panoptic > panoptic.dump
+docker compose --file deploy/compose/compose.yaml exec --no-TTY db pg_dump --username panoptic --format custom panoptic > panoptic.dump
 git pull
 docker compose --file deploy/compose/compose.yaml up --detach --wait --build
 ```
@@ -63,6 +63,19 @@ PANOPTIC_IMAGE=ghcr.io/adcodicem/panoptic:<version> docker compose --file deploy
 Each start applies the migrations of the version it runs before the server
 starts, once. Migrations only go forward: to return to an earlier version,
 restore the dump taken before the upgrade.
+
+A new major version of PostgreSQL does not read the data of the previous one,
+and the image keeps the data of each major version in its own directory of
+the `panoptic-db` volume. After an upgrade that changes it (PostgreSQL 18 to
+19 after Panoptic 0.1.1), the database therefore starts empty, and the earlier
+data stays in the volume, unused. Restore the dump taken before the upgrade,
+then start again so that the migrations of the new version apply:
+
+```bash
+docker compose --file deploy/compose/compose.yaml stop server
+docker compose --file deploy/compose/compose.yaml exec --no-TTY db pg_restore --username panoptic --dbname panoptic --clean --if-exists < panoptic.dump
+docker compose --file deploy/compose/compose.yaml up --detach --wait
+```
 
 ## Stop and remove
 
