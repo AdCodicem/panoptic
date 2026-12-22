@@ -128,10 +128,11 @@ has a read-only root file system, no capability it does not need and no way
 to gain privileges, and the database publishes no port.
 
 A release is `release.yml`, dispatched from `main` and approved in the
-`release` environment: semantic-release computes the 0.x version from the
-Conventional Commits, writes `CHANGELOG.md`, tags and drafts the GitHub
-release; the image the run's CI jobs built, scanned and started is pushed to
-`ghcr.io/adcodicem/panoptic` under that version and attested (build
+`release` environment: in a first job, semantic-release computes the 0.x
+version from the Conventional Commits, writes `CHANGELOG.md`, tags and drafts
+the GitHub release; in a second one, which runs nothing installed from a
+package registry, the image the run's CI jobs built, scanned and started is
+pushed to `ghcr.io/adcodicem/panoptic` under that version and attested (build
 provenance and SBOM); then the draft is published, immutable.
 
 ```text
@@ -190,7 +191,8 @@ this repository without a pull request here.
   packages are fixed with `overrides` in its `package.json`.
 - The release tooling (semantic-release and its plugins) is the root
   `package.json`, private, installed from `package-lock.json` with
-  `npm ci --ignore-scripts` by `release.yml` only; nothing of it ships.
+  `npm ci --ignore-scripts` by `release.yml` only, in jobs that can neither
+  push the image nor sign its attestations; nothing of it ships.
   `@semantic-release/npm`, which semantic-release depends on but this
   repository never loads, is replaced by an empty local package
   (`.github/release-tooling/no-npm-plugin`): the real one bundles the whole

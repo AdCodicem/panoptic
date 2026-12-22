@@ -17,7 +17,7 @@ who holds which credential, and how decisions are made.
 | Repository administration, rulesets, settings | @AdCodicem (multi-factor authentication required) |
 | Renovate GitHub App `adcodicem-renovate`, ID 5953776 (dependency updates) | Owned by @AdCodicem; exempt from the `main-human-gates` ruleset; its key lives in the `AdCodicem/renovate` runner |
 | Release GitHub App `adcodicem-release`, ID 5993342 (pushes the changelog commit and the tag, creates the GitHub release) | Owned by @AdCodicem, shared by the account's repositories; permissions Contents and Pull requests, read and write; on the bypass list of the `main` ruleset; its key is the secret `RELEASE_APP_PRIVATE_KEY` of the `release` environment only |
-| `release` environment (the only place a release credential exists) | Limited to `main`; required reviewer @AdCodicem, who approves each release; holds `RELEASE_APP_CLIENT_ID` (variable) and `RELEASE_APP_PRIVATE_KEY` (secret) |
+| `release` environment (the only place a release credential exists) | Limited to `main`; required reviewer @AdCodicem, who approves each release twice (the `release` job, then the `publish` job); holds `RELEASE_APP_CLIENT_ID` (variable) and `RELEASE_APP_PRIVATE_KEY` (secret) |
 | Container registry `ghcr.io/adcodicem/panoptic` | Written by the `publish` job of `release.yml` only, with the run's own token (`packages: write`), after approval; no stored registry credential |
 | `github-pages` environment (the documentation site) | Deployed by `docs.yml` from `main` only; no secret, the deployment is authorized by the run's OIDC token |
 | Codecov (coverage reports), through its GitHub App | Reads the repository and writes pull request comments and commit statuses; receives the coverage reports CI uploads without a stored token (OIDC); none of its statuses is a required check |
@@ -45,9 +45,12 @@ use, installed only on the repositories they serve.
   `main`; never in repository secrets, files, issues or logs. gitleaks and
   push protection refuse a commit that contains one.
 - **Access**: only the jobs that need a secret run in its environment, and no
-  job that builds or tests the product holds one. The `publish` job of
+  job that builds or tests the product holds one. The `release` job of
   `release.yml` installs the release tooling (semantic-release) from its lock
-  file, without install scripts, and runs it with the release App's token.
+  file, without install scripts, and runs it with the release App's token
+  and nothing else; the `publish` job, which writes to the registry and
+  signs the attestations, runs nothing installed from a package registry
+  ([ADR 0016](docs/adr/0016-release-jobs.md)).
 - **Preference**: no long-lived secret when an alternative exists (OIDC,
   trusted publishing, short-lived GitHub App tokens minted per run).
 - **Rotation**: GitHub App private keys and API tokens are rotated every

@@ -4,7 +4,8 @@ Date: 2026-12-22
 
 ## Status
 
-Accepted
+Accepted. [ADR 0016](0016-release-jobs.md) supersedes "one job holds
+credentials" and the consequence about a failed `publish` job.
 
 ## Context
 

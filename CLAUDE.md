@@ -75,9 +75,11 @@ coverage reports to Codecov.
   both (`CHANGELOG.md`, the tags). The version lives in tags only; the image
   build stamps it (`--build-arg VERSION`).
 - Merging publishes nothing, and no workflow but `release.yml` may hold a
-  release credential: its `publish` job builds nothing and runs no
-  third-party build step; what it pushes is the archive `ci.yml` built,
-  checked by checksum.
+  release credential. Its `release` job runs semantic-release with the
+  release App's token only; its `publish` job holds the package write and
+  the signing identity, builds nothing and runs nothing installed from a
+  package registry: what it pushes is the archive `ci.yml` built, checked
+  by checksum (`docs/adr/0016-release-jobs.md`).
 - The root `package.json` is the release tooling only (`npm ci
   --ignore-scripts`); the interface's packages live in `src/web` (pnpm).
 - Workflows pin actions by full SHA and are locked in
