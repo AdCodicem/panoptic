@@ -81,13 +81,13 @@ and tested against it ([ADR 0008](adr/0008-access-control-model.md)).
 
 **Goal**: an administrator connects GitHub, repositories are discovered and mapped to projects, and rights can mirror repository access.
 **Specification**: [M03](milestones/M03.md).
-**Covers**: INT-1 (GitHub cloud and Enterprise Server), ACL-4, USR-8 (GitHub), the project descriptor ([ADR 0009](adr/0009-project-descriptor.md)).
+**Covers**: INT-1 (GitHub cloud and Enterprise Server), INT-7, OPS-12 (server), ACL-4, USR-8 (GitHub), the project descriptor ([ADR 0009](adr/0009-project-descriptor.md)).
 
 ## M04 — Analysis pipeline and scanner
 
 **Goal**: a pipeline or the server analyzes a repository with a sandboxed engine and the results are stored against a revision.
 **Specification**: [M04](milestones/M04.md).
-**Covers**: OPS-2, OPS-9, OPS-11, LNG-2, QUA-3 (SARIF ingestion), INT-2 (API for results).
+**Covers**: OPS-2, OPS-9, OPS-11, OPS-12 (workers, clones and scanner), LNG-2, QUA-3 (SARIF ingestion), INT-2 (API for results).
 Delivers the engine contract, the engine runner
 ([ADR 0010](adr/0010-engine-isolation.md)), the job queue, the scanner as an
 image and a command-line tool, and the GitHub Action, with one engine end to
@@ -133,8 +133,8 @@ scope, and the language-native linters.
 
 ## M11 — GitLab and Azure DevOps
 
-**Goal**: GitLab and Azure DevOps reach parity with GitHub: discovery, rights mirroring, pull request feedback and a ready-made pipeline integration.
-**Covers**: INT-1, ACL-4, PRF-1, USR-8, OPS-1 (GitLab CI component, Azure Pipelines task).
+**Goal**: GitLab, on gitlab.com and self-managed, and Azure DevOps Services reach parity with GitHub: discovery, rights mirroring, pull request feedback and a ready-made pipeline integration.
+**Covers**: INT-1 (GitLab cloud and self-managed on its free edition, Azure DevOps Services), INT-7, ACL-4, PRF-1, USR-8, OPS-1 (GitLab CI component, Azure Pipelines task).
 
 ## M12 — Kubernetes scale-out
 
@@ -199,6 +199,7 @@ into a milestone.
 |---------|-----------------------|
 | A Backstage plugin that shows Panoptic's data in an existing portal | Users who already run Backstage and will not open a second interface |
 | Bitbucket as a source platform | A user whose repositories live there |
+| Azure DevOps Server, the on-premises edition of Azure DevOps | A user whose repositories live on one |
 | Relations observed at runtime (OpenTelemetry traces, service mesh) | Static discovery (M14) missing too many real interactions |
 | An image that bundles only permissively licensed engines | A legal department refusing an image that carries GPL or LGPL executables |
 | SAML, SCIM and LDAP besides OpenID Connect | An identity provider without OpenID Connect, or a need to provision users |

@@ -85,8 +85,8 @@ flowchart LR
 | --- | --- | --- |
 | HTTPS, web interface and REST API | In | Everything users and integrations do |
 | OpenID Connect | Out | Sign-in |
-| Source platform APIs and Git | Out | Repository discovery, cloning, comments, statuses, rights mirroring |
-| Source platform webhooks | In | Pushes and pull requests |
+| Source platform APIs and Git | Out | Repository discovery, cloning, comments, statuses, rights mirroring; one connection per instance of a platform, in the cloud or self-hosted, possibly behind a private certificate authority |
+| Source platform webhooks | In | Pushes and pull requests, per connection |
 | Knowledge-base sources or mirror | Out | Vulnerability, license and end-of-life data; none in an isolated network |
 | Notifications, ticket trackers, webhooks | Out | Slack, Microsoft Teams, email, Jira, Azure Boards, issue trackers |
 | Language model provider | Out | Optional, off by default, may be local |
