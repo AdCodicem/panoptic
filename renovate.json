@@ -60,18 +60,31 @@
         "major"
       ],
       "automerge": false
+    },
+    {
+      "description": "The Aspire packages and the Aspire CLI of dotnet-tools.json are one release: they move together.",
+      "matchManagers": [
+        "nuget"
+      ],
+      "matchPackageNames": [
+        "/^Aspire\\./i"
+      ],
+      "groupName": "Aspire"
     }
   ],
   "customManagers": [
     {
-      "description": "The PostgreSQL image of the integration tests, named in C#.",
+      "description": "The PostgreSQL image of the integration tests and of the development AppHost, named in C#.",
       "customType": "regex",
       "managerFilePatterns": [
-        "/(^|/)PostgresFixture\\.cs$/"
+        "/(^|/)PostgresFixture\\.cs$/",
+        "/(^|/)AppHost\\.cs$/"
       ],
       "matchStrings": [
-        "Image = \"(?<depName>postgres):(?<currentValue>[^\"]+)\""
+        "Image = \"postgres:(?<currentValue>[^\"]+)\"",
+        "PostgresImageTag = \"(?<currentValue>[^\"]+)\""
       ],
+      "depNameTemplate": "postgres",
       "datasourceTemplate": "docker"
     }
   ]
