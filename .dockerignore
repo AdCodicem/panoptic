@@ -1,0 +1,19 @@
+# What the image's build never needs. The Dockerfile copies named paths only;
+# this keeps the context small and local files out of it.
+.git
+.github
+.claude
+docs
+tests
+deploy
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/coverage
+**/playwright-report
+**/test-results
+**/TestResults
+**/.env*
+**/*.user
+**/appsettings.*.local.json
