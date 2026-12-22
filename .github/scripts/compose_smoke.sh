@@ -3,12 +3,17 @@
 # README promises: one command brings up the database, the migrations and the
 # server; the server is healthy and serves its version and the interface; no
 # password is in the server's environment; and a second start reuses the
-# generated password. Used by the compose-smoke job of ci.yml.
+# generated password. With --render, a browser also opens the interface the
+# image serves, in English and in French, and reads the server's version on
+# it (src/web/e2e/deployment.spec.ts; needs the packages of src/web and
+# Playwright's browser). Used by the compose-smoke job of ci.yml.
 #
-#   .github/scripts/compose_smoke.sh <image>
+#   .github/scripts/compose_smoke.sh <image> [--render]
 set -euo pipefail
 
-export PANOPTIC_IMAGE="${1:?usage: compose_smoke.sh <image>}"
+export PANOPTIC_IMAGE="${1:?usage: compose_smoke.sh <image> [--render]}"
+render="${2:-}"
+[ -z "$render" ] || [ "$render" = "--render" ] || { echo "usage: compose_smoke.sh <image> [--render]" >&2; exit 2; }
 compose=(docker compose --file deploy/compose/compose.yaml --project-name panoptic-smoke)
 base="http://127.0.0.1:8080"
 
@@ -41,6 +46,11 @@ probe() {
 echo "First start: one command..."
 "${compose[@]}" up --detach --wait --no-build --wait-timeout 180 || fail "docker compose up failed"
 probe
+
+if [ -n "$render" ]; then
+  echo "The interface the image serves, in a browser..."
+  PANOPTIC_BASE_URL="$base" pnpm --dir src/web exec playwright test --trace off || fail "the interface does not show the version"
+fi
 
 echo "The migrations ran once and succeeded..."
 [ "$("${compose[@]}" ps --all --format json migrate | jq --slurp --raw-output '.[0].ExitCode')" = "0" ] || fail "migrate did not exit with 0"

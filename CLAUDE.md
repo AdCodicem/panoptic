@@ -45,7 +45,7 @@ cd docs/website && npm ci --ignore-scripts && npm run typecheck && npm run build
 lychee --config lychee.toml --root-dir "$PWD" .        # the link check of every Markdown file (the docs-links job)
 
 docker build -t panoptic:dev . && .github/scripts/container_smoke.sh panoptic:dev   # the image, started as CI starts it
-.github/scripts/compose_smoke.sh panoptic:dev          # deploy/compose with that image, as CI starts it
+.github/scripts/compose_smoke.sh panoptic:dev --render # deploy/compose with that image, as CI starts it; --render opens the interface in a browser
 
 pre-commit run --all-files          # every hook lint.yml runs
 gh actions-lock --no-narrow         # after changing a `uses:` in a workflow
@@ -59,7 +59,8 @@ CI runs the first five as the `dotnet-build` and `dotnet-format` jobs of
 left `src/web/src/api/openapi.json` unchanged, the pnpm scripts as the
 `web-*` jobs, and the image as the `container-*` jobs (build without a
 credential, Grype scan failing on high and critical, smoke test) and
-`compose-smoke` (the Compose deployment started with that image), the
+`compose-smoke` (the Compose deployment started with that image, its
+interface rendered by `src/web/e2e/deployment.spec.ts`), the
 documentation as `docs-build` and `docs-links`, and `coverage` sends the two
 coverage reports to Codecov.
 
