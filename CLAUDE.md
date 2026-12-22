@@ -11,7 +11,7 @@ licenses, code quality and security, with policies, dashboards and per-user
 access rights. It orchestrates open-source analysis engines and normalizes
 what they find; it deliberately writes no analyzer of its own.
 
-Milestone M01 (`docs/milestones/M01.md`) is laying the walking skeleton: the
+Milestone M01 (`docs/milestones/M01.md`) laid the walking skeleton: the
 server answers its health, its version and its OpenAPI description, serves
 the web interface (one translated screen) and owns one table, and CI builds,
 scans and starts its image and its Docker Compose deployment, and
