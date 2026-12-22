@@ -12,16 +12,6 @@
           {
             "breaking": true,
             "release": "minor"
-          },
-          {
-            "type": "build",
-            "scope": "pack",
-            "release": "patch"
-          },
-          {
-            "type": "docs",
-            "scope": "readme",
-            "release": "patch"
           }
         ]
       }
@@ -43,11 +33,6 @@
             {
               "type": "perf",
               "section": "Performance"
-            },
-            {
-              "type": "build",
-              "scope": "pack",
-              "section": "Packaging"
             },
             {
               "type": "docs",

@@ -67,8 +67,8 @@ coverage reports to Codecov.
 
 - Pull request titles are Conventional Commits, because the squash commit
   decides the next version (`.releaserc.json`: `feat` a minor, `fix` and
-  `perf` a patch, a breaking change a minor while in 0.x, `docs(readme)`,
-  `build(pack)` and a revert of a commit a patch, the rest nothing).
+  `perf` a patch, a breaking change a minor while in 0.x, a revert of a
+  commit a patch, the rest nothing).
 - Every commit is signed off (`git commit -s`): the `dco` job of `ci.yml`
   fails a pull request with an unsigned commit.
 - Never bump a version or write a changelog by hand: semantic-release owns

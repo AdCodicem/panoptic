@@ -81,8 +81,8 @@ their files cannot change once published.
 to `main`, and its check is required for every change. A new finding of error
 or high severity blocks the merge; medium and lower are fixed within 90 days.
 A finding is dismissed only with a written reason, visible in the code
-scanning history. C# is analyzed without a build, so code written by source
-generators is not covered.
+scanning history. C# is analyzed from a build of the solution, so that code
+written by source generators is covered.
 
 **Third-party analysis engines.** Panoptic will run open-source engines
 against repositories it does not control. The rules for choosing, pinning and

@@ -101,7 +101,6 @@ must follow [Conventional Commits](https://www.conventionalcommits.org/):
 | `feat` | a new feature | a minor version |
 | `fix` | a bug fix | a patch |
 | `perf` | a performance improvement | a patch |
-| `docs(readme)`, `build(pack)` | a change to what a user reads first or to what is packaged | a patch |
 | `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `style`, `revert` | everything else | nothing; a revert that names the commit it reverts (`git revert`) releases a patch |
 
 A breaking change adds `!` after the type (`feat!: drop the v1 API`) or a
