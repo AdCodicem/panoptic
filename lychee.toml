@@ -1,0 +1,22 @@
+# The link check of every Markdown file of the repository, run by the
+# docs-links job of ci.yml:
+#
+#   lychee --config lychee.toml .
+#
+# It checks the links between files of the repository and their headings,
+# without the network: a link to another site that stopped answering must
+# not fail an unrelated pull request. The documentation site's own build
+# (docs/website) checks the links between its pages a second time.
+offline = true
+extensions = ["md"]
+include_fragments = "full"
+no_progress = true
+exclude_path = [
+  # A form to copy: its links are placeholders.
+  "docs/adr/adr-template.md",
+  # Written by semantic-release.
+  "CHANGELOG.md",
+  "node_modules",
+  "docs/website/build",
+  "docs/website/.docusaurus",
+]

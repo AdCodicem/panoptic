@@ -37,6 +37,9 @@ allow-dependencies-licenses:
   # and exception lists the release tooling reads. Never shipped.
   - pkg:npm/spdx-license-ids
   - pkg:npm/spdx-exceptions
+  # CC0-1.0, a license for data: the CSS property tables the documentation
+  # site's build reads. Never shipped.
+  - pkg:npm/mdn-data
 # Advisories that do not affect this project, each with its reason, and a VEX
 # statement published as SECURITY.md says:
 # allow-ghsas:

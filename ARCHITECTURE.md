@@ -155,6 +155,7 @@ tests/
 deploy/
   compose/    the Docker Compose deployment and its instructions
 docs/         requirements, benchmark, roadmap, milestones, decision records
+  website/    the documentation site: Docusaurus reading docs/ where it is
 .github/      workflows, issue forms, labels, the tracking script
 ```
 
@@ -179,6 +180,11 @@ maintainer's account for its dependency updates only:
 
 ## Dependencies
 
+- The documentation site (`docs/website`) is a third Node.js manifest, with
+  npm and its lock file: Docusaurus, installed with `npm ci --ignore-scripts`
+  by the `docs-build` job and by `docs.yml`. It is published to GitHub Pages
+  and never ships with the product. Advisories against its transitive
+  packages are fixed with `overrides` in its `package.json`.
 - The release tooling (semantic-release and its plugins) is the root
   `package.json`, private, installed from `package-lock.json` with
   `npm ci --ignore-scripts` by `release.yml` only; nothing of it ships.

@@ -8,6 +8,9 @@ repos:
     rev: v6.0.0
     hooks:
       - id: check-added-large-files
+        # A lock file is reviewed text, however long: the documentation
+        # site's is above the hook's 500 KB.
+        exclude: '(^|/)package-lock\.json$'
       - id: check-case-conflict
       - id: check-illegal-windows-names
       - id: check-merge-conflict

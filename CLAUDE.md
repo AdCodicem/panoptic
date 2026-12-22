@@ -41,6 +41,9 @@ pnpm run api:generate               # src/api/schema.d.ts from openapi.json, aft
 pnpm run test:e2e --trace off       # Playwright and axe, against the production build served by the .NET server
 cd ../..
 
+cd docs/website && npm ci --ignore-scripts && npm run typecheck && npm run build && cd ../..   # the documentation site; fails on a broken link
+lychee --config lychee.toml --root-dir "$PWD" .        # the link check of every Markdown file (the docs-links job)
+
 docker build -t panoptic:dev . && .github/scripts/container_smoke.sh panoptic:dev   # the image, started as CI starts it
 .github/scripts/compose_smoke.sh panoptic:dev          # deploy/compose with that image, as CI starts it
 
@@ -56,7 +59,9 @@ CI runs the first five as the `dotnet-build` and `dotnet-format` jobs of
 left `src/web/src/api/openapi.json` unchanged, the pnpm scripts as the
 `web-*` jobs, and the image as the `container-*` jobs (build without a
 credential, Grype scan failing on high and critical, smoke test) and
-`compose-smoke` (the Compose deployment started with that image).
+`compose-smoke` (the Compose deployment started with that image), the
+documentation as `docs-build` and `docs-links`, and `coverage` sends the two
+coverage reports to Codecov.
 
 ## Rules
 
@@ -197,6 +202,7 @@ Directory.Build.props         settings shared by every project; Directory.Packag
 docs/requirements.md          what the product must do, with stable identifiers
 docs/benchmark.md             competing products and reusable engines
 docs/roadmap.md               the milestones; docs/milestones/ holds their specifications
+docs/website/                 the documentation site (Docusaurus), which reads docs/ where it is
 docs/adr/                     decision records
 docs/security-assessment.md   threats and attack surface
 ARCHITECTURE.md               the target architecture
@@ -208,6 +214,13 @@ deploy/compose/               the Docker Compose deployment, with its README
 
 ## Known traps
 
+- The files of `docs/` are pages of the site and files GitHub renders: link
+  between them with relative paths to the `.md` file, as everywhere else. A
+  link that leaves `docs/` is pointed at GitHub by
+  `docs/website/src/remark/repository-links.ts`. They are read as CommonMark:
+  no MDX, no JSX. A new folder of `docs/` gets a `_category_.json`.
+- `npm audit` in `docs/website` must stay at zero: Docusaurus pins old
+  transitive packages, fixed with `overrides` in its `package.json`.
 - A cloud session has no Docker: start a local PostgreSQL and set
   `PANOPTIC_TEST_POSTGRES` and `ConnectionStrings__panoptic` (the AppHost,
   its test and the end-to-end tests use the latter), or the integration tests
