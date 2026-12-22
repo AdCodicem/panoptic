@@ -1,0 +1,7 @@
+# Generated or written by tools that own their format.
+coverage/
+.vitest/
+dist/
+playwright-report/
+test-results/
+pnpm-lock.yaml

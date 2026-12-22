@@ -1,0 +1,26 @@
+.skipLink {
+  position: absolute;
+  left: var(--mantine-spacing-md);
+  top: -4rem;
+  z-index: 1000;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+  outline: 2px solid var(--mantine-primary-color-filled);
+}
+
+.skipLink:focus {
+  top: var(--mantine-spacing-xs);
+}
+
+.header {
+  background: var(--mantine-color-survey-9);
+  color: var(--mantine-color-white);
+  border-bottom: 0;
+}
+
+.wordmark {
+  color: inherit;
+  letter-spacing: 0.01em;
+}

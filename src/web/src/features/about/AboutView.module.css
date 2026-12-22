@@ -1,0 +1,15 @@
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-xl);
+  margin: 0;
+}
+
+.facts dt {
+  /* Mantine's "dimmed" misses the 4.5:1 contrast of WCAG 2.2 AA. */
+  color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+}
+
+.facts dd {
+  margin: 0;
+}

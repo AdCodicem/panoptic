@@ -109,15 +109,22 @@ architecture dossier.
 
 What exists today: an empty .NET 11 solution (`Panoptic.slnx`), a modular
 monolith whose rules are in
-[ADR 0011](docs/adr/0011-solution-structure.md). The server starts and serves
-nothing yet; the web interface, the database, the image and `deploy/` arrive
-with the next slices of [M01](docs/milestones/M01.md).
+[ADR 0011](docs/adr/0011-solution-structure.md), and the web interface with
+one translated screen ([ADR 0012](docs/adr/0012-interface-foundations.md)).
+The server starts and serves nothing yet, not even the interface; the
+database, the image and `deploy/` arrive with the next slices of
+[M01](docs/milestones/M01.md).
 
 ```text
 src/
   Panoptic.Server/                      the server host: composition root
   Modules/Organization/Panoptic.Organization/   the first module (empty): tenants, organization tree, projects
   Shared/Panoptic.SharedKernel/         domain primitives shared by every module (TenantId)
+  web/                                  the web interface: React, TypeScript, Mantine (pnpm, Vite)
+    src/theme.ts                        the one place the look is decided
+    src/i18n/                           the catalogs (en.ts is the reference) and language detection
+    src/layout/, src/features/<name>/   the shell, then one folder per feature
+    e2e/                                end-to-end and accessibility tests (Playwright, axe)
 tests/
   Panoptic.SharedKernel.UnitTests/      unit tests
   Panoptic.ArchitectureTests/           the module boundaries, as tests
@@ -154,9 +161,15 @@ maintainer's account for its dependency updates only:
   vulnerability (`NuGetAudit` with warnings as errors). There is no NuGet
   lock file: the implicit framework references move with the SDK, which
   `global.json` pins.
-- One dependency is outside the license allow list:
-  `Microsoft.Testing.Extensions.CodeCoverage` (Microsoft's license terms), a
-  test-time coverage tool that never ships with the product.
+- npm packages come from the npm registry through pnpm, with a lock file
+  (`src/web/pnpm-lock.yaml`) that CI installs frozen. pnpm refuses a version
+  less than a day old, an install script nobody approved (none is), and a
+  package that lost the provenance it had (`trustPolicy: no-downgrade`).
+- Two dependencies are exempt by name from the license allow list:
+  `caniuse-lite` (CC-BY-4.0, browser compatibility data read at build time,
+  never in the bundle) and
+  `Microsoft.Testing.Extensions.CodeCoverage` (Microsoft's license terms, a
+  test-time coverage tool that never ships with the product).
 - A pull request that adds a dependency with a known vulnerability, a malware
   advisory or a license outside `.github/dependency-review-config.yml` fails
   the `dependency-review` job.
