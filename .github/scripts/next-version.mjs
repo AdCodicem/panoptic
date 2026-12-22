@@ -4,7 +4,7 @@
 //
 // Usage: node .github/scripts/next-version.mjs [rev]      (rev defaults to HEAD)
 //
-// `semantic-release --dry-run` cannot answer this in preview.yml: before it analyses a
+// `semantic-release --dry-run` cannot answer this in a job that only reads: before it analyses a
 // single commit it checks that it may push (`git push --dry-run`, its documented
 // behaviour), and @semantic-release/github wants a token. A job that only reads the
 // repository passes neither. So this script runs the one step that decides the version,

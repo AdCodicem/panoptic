@@ -40,7 +40,10 @@ built by GitHub Actions from `main` when the maintainer dispatches
 `release.yml` and approves it in the `release` environment. The image that is
 pushed is the very archive the run built without any credential, scanned with
 Grype and started, and it carries two signed attestations: its build
-provenance and its SBOM (SPDX).
+provenance and its SBOM (SPDX). The tags `<major>.<minor>` and `latest` are
+pushed too and move with each release: verify and pin a version or a digest.
+The tag `v<version>` is the commit that adds the changelog; the image was
+built from its parent, the commit the provenance names.
 
 With the [GitHub CLI](https://cli.github.com/), check that an image was built
 by this repository's release workflow before running it:
@@ -78,7 +81,8 @@ their files cannot change once published.
 to `main`, and its check is required for every change. A new finding of error
 or high severity blocks the merge; medium and lower are fixed within 90 days.
 A finding is dismissed only with a written reason, visible in the code
-scanning history.
+scanning history. C# is analyzed without a build, so code written by source
+generators is not covered.
 
 **Third-party analysis engines.** Panoptic will run open-source engines
 against repositories it does not control. The rules for choosing, pinning and

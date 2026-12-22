@@ -36,19 +36,28 @@ Set them in the environment, or in a `.env` file next to `compose.yaml`
 | `PANOPTIC_DB_PASSWORD` | generated | The database password, read at the first start only |
 
 There is no default password. At the first start a random database password
-is generated and stored in the `panoptic-secrets` volume, which only the
-database and the server mount, read-only. It is in no file of the clone and
+is generated and stored in the `panoptic-secrets` volume, which the database,
+the migrations and the server mount read-only; only the one-shot `secrets`
+service that writes it mounts it writable. It is in no file of the clone and
 in no environment variable of the server.
 
 Panoptic has no sign-in yet: do not expose it beyond the machine. Serve it
-through a reverse proxy that terminates TLS when you do.
+through a reverse proxy that terminates TLS when you do, and let the proxy
+send `Strict-Transport-Security`: the server does not read forwarded headers
+yet, so it cannot know the request arrived over HTTPS.
 
 ## Upgrade
 
 ```bash
 docker compose --file deploy/compose/compose.yaml exec db pg_dump --username panoptic --format custom panoptic > panoptic.dump
-git pull    # or change PANOPTIC_IMAGE
+git pull
 docker compose --file deploy/compose/compose.yaml up --detach --wait --build
+```
+
+With a released image, change `PANOPTIC_IMAGE` instead of building:
+
+```bash
+PANOPTIC_IMAGE=ghcr.io/adcodicem/panoptic:<version> docker compose --file deploy/compose/compose.yaml up --detach --wait --pull always --no-build
 ```
 
 Each start applies the migrations of the version it runs before the server

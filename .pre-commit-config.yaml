@@ -2,7 +2,7 @@
 # Run once per clone: `pre-commit install` (in a cloud session of Claude Code,
 # .claude/hooks/session-start.sh does it). CI runs every hook on every file
 # (lint.yml).
-# scripts/latest_versions.py --write moves each `rev` to its latest release.
+# Renovate moves each `rev` to its latest release.
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0

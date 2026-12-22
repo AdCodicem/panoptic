@@ -176,7 +176,10 @@ its `Add<Module>Module` call in `src/Panoptic.Server/Program.cs`.
 Panoptic is a single repository. It depends on two repositories of the
 maintainer's account for its dependency updates only:
 `AdCodicem/renovate-config` (the shared Renovate preset) and
-`AdCodicem/renovate` (the runner).
+`AdCodicem/renovate` (the runner). The preset, followed at its default
+branch, holds the three-day release age (waived for security updates) and the
+rule that Renovate merges non-major updates itself: a change there reaches
+this repository without a pull request here.
 
 ## Dependencies
 
@@ -199,7 +202,9 @@ maintainer's account for its dependency updates only:
   The build audits them, transitive ones included, and fails on any known
   vulnerability (`NuGetAudit` with warnings as errors). There is no NuGet
   lock file: the implicit framework references move with the SDK, which
-  `global.json` pins.
+  `global.json` holds to the 11.0 line (`rollForward: latestFeature`), so CI
+  and the image's build, whose SDK image is pinned by digest, can use
+  different patches of it.
 - npm packages come from the npm registry through pnpm, with a lock file
   (`src/web/pnpm-lock.yaml`) that CI installs frozen. pnpm refuses a version
   less than a day old, an install script nobody approved (none is), and a
@@ -208,7 +213,8 @@ maintainer's account for its dependency updates only:
   image, `postgres` from Docker Hub, pinned by tag in
   `tests/Panoptic.Server.IntegrationTests/PostgresFixture.cs` and
   `src/Panoptic.AppHost/AppHost.cs` and updated by Renovate. It runs on the
-  test or development machine only and never ships.
+  test or development machine only and never ships. The image's smoke test
+  reads the image, with its digest, from `deploy/compose/compose.yaml`.
 - The image's base images (`node` from Docker Hub for the build,
   `dotnet/sdk` and `dotnet/aspnet` from the Microsoft Artifact Registry) are
   pinned by tag and digest in the `Dockerfile` and updated by Renovate. Only
@@ -222,11 +228,12 @@ maintainer's account for its dependency updates only:
   ([ADR 0014](docs/adr/0014-local-development-with-aspire.md)).
 - The PostgreSQL driver (Npgsql) is under the PostgreSQL license, a
   permissive license on the allow list.
-- Two dependencies are exempt by name from the license allow list:
-  `caniuse-lite` (CC-BY-4.0, browser compatibility data read at build time,
-  never in the bundle) and
-  `Microsoft.Testing.Extensions.CodeCoverage` (Microsoft's license terms, a
-  test-time coverage tool that never ships with the product).
+- Five dependencies are exempt by name from the license allow list, none of
+  which ships: `caniuse-lite` (CC-BY-4.0, browser compatibility data read at
+  build time, never in the bundle), `spdx-license-ids` and `spdx-exceptions`
+  (CC0-1.0 and CC-BY-3.0) and `mdn-data` (CC0-1.0), data read by build and
+  release tools, and `Microsoft.Testing.Extensions.CodeCoverage` (Microsoft's
+  license terms, a test-time coverage tool).
 - A pull request that adds a dependency with a known vulnerability, a malware
   advisory or a license outside `.github/dependency-review-config.yml` fails
   the `dependency-review` job.
