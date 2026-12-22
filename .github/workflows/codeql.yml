@@ -35,16 +35,18 @@ jobs:
       fail-fast: false
       matrix:
         # `actions` always (every repository has workflows, so the check
-        # always reports), `python` for .github/scripts, `csharp` for the
-        # solution and `javascript-typescript` for the web interface, all
-        # without a build.
+        # always reports), `python` for .github/scripts and
+        # `javascript-typescript` for the web interface, without a build.
+        # `csharp` is analyzed from a build of the solution: CodeQL then sees
+        # what the compiler sees, the code written by source generators
+        # included, where without a build it reads the source files only.
         include:
           - language: actions
             build-mode: none
           - language: python
             build-mode: none
           - language: csharp
-            build-mode: none
+            build-mode: manual
           - language: javascript-typescript
             build-mode: none
     steps:
@@ -52,10 +54,24 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: matrix.language == 'csharp'
+        with:
+          global-json-file: global.json
+
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
+
+      # The build of the `dotnet-build` job of ci.yml, between `init` and
+      # `analyze` so that CodeQL traces the compiler.
+      - name: Build the solution
+        if: matrix.language == 'csharp'
+        run: |
+          dotnet tool restore
+          dotnet restore
+          dotnet build --configuration Release --no-restore
 
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
