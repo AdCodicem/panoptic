@@ -443,6 +443,7 @@ that are costly to reverse have a decision record.
 | D54 | Self-managed GitLab | Supported like gitlab.com, with M11 as planned; its free edition is enough for every feature, and what the paid editions add is used only where it is present | |
 | D55 | Azure DevOps Server | Azure DevOps Services only; the on-premises Server is an open question of the roadmap | |
 | D56 | Solution structure | A modular monolith: one module per business area, reached through its contracts only, enforced by architecture tests; Minimal APIs and Mediator | [0011](adr/0011-solution-structure.md) |
+| D57 | Interface foundations | Vite and pnpm; Mantine with one theme file; i18next with typed catalogs; Vitest, Playwright and axe for WCAG 2.2 AA; current and previous versions of the evergreen browsers | [0012](adr/0012-interface-foundations.md) |
 
 ## Assumptions of the framing
 

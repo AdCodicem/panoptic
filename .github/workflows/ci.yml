@@ -21,8 +21,8 @@ concurrency:
 
 jobs:
   # Job ids are prefixed by module (dotnet-build, web-test, container-scan) and
-  # every job is listed in gate.needs. The web and container jobs arrive with
-  # the next slices of milestone M01 (docs/milestones/M01.md).
+  # every job is listed in gate.needs. The container jobs arrive with the next
+  # slices of milestone M01 (docs/milestones/M01.md).
 
   dotnet-format:
     name: dotnet format
@@ -75,6 +75,164 @@ jobs:
           dotnet test --configuration Release --no-build
           --results-directory TestResults
           --coverage --coverage-output-format cobertura
+
+  # The web interface (src/web) runs on one Node.js version, the one .nvmrc
+  # pins: no matrix.
+  web-lint:
+    name: web lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: src/web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: src/web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: src/web/pnpm-lock.yaml
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Format
+        run: pnpm run format:check
+      - name: Lint
+        run: pnpm run lint
+
+  web-typecheck:
+    name: web typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: src/web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: src/web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: src/web/pnpm-lock.yaml
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Type check
+        run: pnpm run typecheck
+
+  web-test:
+    name: web test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: src/web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: src/web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: src/web/pnpm-lock.yaml
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Test
+        run: pnpm run test:coverage
+      - name: Coverage summary
+        run: |
+          # shellcheck disable=SC2016 # ${...} are JavaScript template literals
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const total = JSON.parse(readFileSync("coverage/coverage-summary.json", "utf8")).total;
+            const rows = ["lines", "branches", "functions", "statements"].map((k) => `| ${k} | ${total[k].pct} % |`);
+            console.log(["### Coverage", "", "| Metric | Covered |", "| --- | --- |", ...rows].join("\n"));
+          ' >> "$GITHUB_STEP_SUMMARY"
+
+  web-build:
+    name: web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: src/web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: src/web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: src/web/pnpm-lock.yaml
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      # The same build the image runs (milestone M01, slice 5).
+      - name: Build
+        run: pnpm run build
+
+  web-e2e:
+    name: web e2e and accessibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: src/web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: src/web/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: src/web/pnpm-lock.yaml
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      # The browser comes from Playwright's own installer, at the version the
+      # lock file pins; no install script runs.
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps chromium
+      # Against the production build: the screen in English and in French,
+      # light and dark, checked by axe for WCAG 2.2 AA; a seeded violation
+      # proves the check can fail.
+      - name: End-to-end and accessibility tests
+        run: pnpm run test:e2e --trace off
+      - name: Keep the report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: src/web/playwright-report/
+          retention-days: 14
 
   # Developer Certificate of Origin: every commit of a pull request carries a
   # Signed-off-by trailer matching its author (CONTRIBUTING.md). Commits
@@ -137,7 +295,16 @@ jobs:
   gate:
     name: gate
     if: always()
-    needs: [dotnet-format, dotnet-build, dco, dependency-review]
+    needs:
+      - dotnet-format
+      - dotnet-build
+      - web-lint
+      - web-typecheck
+      - web-test
+      - web-build
+      - web-e2e
+      - dco
+      - dependency-review
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}

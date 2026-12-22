@@ -22,12 +22,16 @@ allow-licenses:
   - MPL-2.0
   - 0BSD
   - Unlicense
+  - BlueOak-1.0.0
 # Packages exempt from the license check, each with its reason.
 allow-dependencies-licenses:
   # Microsoft's license terms, not an open-source license: the coverage
   # extension of the test runner, used by the test projects only and never
   # shipped with the product (ARCHITECTURE.md, "Dependencies").
   - pkg:nuget/Microsoft.Testing.Extensions.CodeCoverage
+  # CC-BY-4.0, a license for data: the browser compatibility table the build
+  # tools read. Build-time only, never in the bundle.
+  - pkg:npm/caniuse-lite
 # Advisories that do not affect this project, each with its reason, and a VEX
 # statement published as SECURITY.md says:
 # allow-ghsas:

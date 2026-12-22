@@ -12,8 +12,9 @@ access rights. It orchestrates open-source analysis engines and normalizes
 what they find; it deliberately writes no analyzer of its own.
 
 Milestone M01 (`docs/milestones/M01.md`) is laying the walking skeleton: the
-.NET solution exists and is empty; the web interface, the database, the image
-and the release pipeline arrive with its next slices.
+.NET solution exists and is empty, the web interface has one translated
+screen; the database, the image and the release pipeline arrive with its
+next slices.
 
 ## Commands
 
@@ -23,13 +24,23 @@ dotnet build --configuration Release --no-restore      # warnings are errors
 dotnet test --configuration Release --no-build         # unit and architecture tests
 dotnet test --project tests/Panoptic.ArchitectureTests # one test project
 dotnet format whitespace --folder --verify-no-changes  # the format check of CI; drop the flag to fix
+
+cd src/web                          # the web interface; Node.js from .nvmrc, pnpm from package.json
+pnpm install --frozen-lockfile
+pnpm run format:check && pnpm run lint && pnpm run typecheck
+pnpm run test                       # Vitest; test:coverage in CI
+pnpm run build
+pnpm run test:e2e --trace off       # Playwright and axe, against the production build
+cd ../..
+
 pre-commit run --all-files          # every hook lint.yml runs
 gh actions-lock --no-narrow         # after changing a `uses:` in a workflow
 python3 .github/scripts/sync_tracking.py --repo AdCodicem/panoptic labels milestones dependencies   # plan only
 ```
 
 CI runs the first five as the `dotnet-build` and `dotnet-format` jobs of
-`ci.yml`, with `--coverage --coverage-output-format cobertura` on the tests.
+`ci.yml`, with `--coverage --coverage-output-format cobertura` on the tests,
+and the pnpm scripts as the `web-*` jobs.
 
 ## Rules
 
@@ -77,7 +88,12 @@ CI runs the first five as the `dotnet-build` and `dotnet-format` jobs of
   fails otherwise. Add a new module's assembly to `ModuleEncapsulationTests`.
 - A build warning is fixed, or suppressed where it fires with a
   justification; never a global `NoWarn`, never a weaker `NuGetAudit`.
-- Tests are named `Method_should_do_something_when_triggered`, assert with
+- Every visible string of the interface goes through `t()` and exists in
+  `src/web/src/i18n/en.ts` and `fr.ts`; colors, radius and fonts come from
+  `src/web/src/theme.ts`, never from a literal in a component.
+- Every screen of the interface is added to `src/web/e2e/accessibility.spec.ts`:
+  the target is WCAG 2.2 AA (`docs/adr/0012-interface-foundations.md`).
+- .NET tests are named `Method_should_do_something_when_triggered`, assert with
   AwesomeAssertions, and never test a private method.
 
 ## Issues and milestones
@@ -128,6 +144,7 @@ same pull request:
 
 ```text
 Panoptic.slnx                 the .NET solution: src/ (host, Modules/, Shared/) and tests/
+src/web/                      the web interface (React, TypeScript, Mantine), outside the solution
 Directory.Build.props         settings shared by every project; Directory.Packages.props holds every version
 docs/requirements.md          what the product must do, with stable identifiers
 docs/benchmark.md             competing products and reusable engines
@@ -143,6 +160,13 @@ ARCHITECTURE.md               the target architecture
 - `dotnet sln add` refuses some projects with "Solution folder already
   contains a project": pass `--solution-folder <folder>` and check
   `Panoptic.slnx` afterwards.
+- In a cloud session Playwright's own browser download fails: run the
+  end-to-end tests with
+  `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium`. The session's
+  Node.js may be older than `.nvmrc`.
+- `scripts/latest_versions.py --write` and `eslint --fix` can both leave the
+  web application failing `pnpm run typecheck` (TypeScript 7 checks, tools use
+  the TypeScript 6 API): run the type check after either.
 - `AdCodicem.ValueObjects` accepts `Guid.Empty` in a `Guid` value object
   unless a validator refuses it, as `TenantId` does.
 - `ARCHITECTURE.md` describes a target, not what exists: check the code
