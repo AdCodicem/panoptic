@@ -4,11 +4,11 @@ Date: 2026-12-21
 
 ## Status
 
-Proposed
+Accepted
 
-The product owner has not ruled on this yet: it is recorded as assumption A1
-of the [requirements](../requirements.md) and is confirmed, or replaced, in
-the milestone that first reads a descriptor.
+Proposed on 2026-12-21 as assumption A1 of the
+[requirements](../requirements.md); confirmed by the product owner on
+2026-12-22 (decision D31).
 
 ## Context
 

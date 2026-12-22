@@ -42,6 +42,9 @@ dashboards.
 | Finding | One problem reported by an engine or an imported report, normalized, with a stable fingerprint |
 | Component | One element of a project's inventory: a package, a container image, an operating system, a runtime |
 | Policy | A set of rules a scope must respect, inherited down the organization tree |
+| Technology framework | What architects expect projects to use: for each zone, the status of each technology |
+| Zone | A place a project runs in, as the framework names it: an environment, a trust zone or an administration zone |
+| Architecture dossier | A standardized description a project team submits: its stack, zones, data, external interfaces and non-functional requirements |
 | Knowledge base | Data the engines need and that changes over time: vulnerability databases, license data, end-of-life dates, rule packs |
 
 ## Functional requirements
@@ -114,6 +117,13 @@ Identifiers are stable: a requirement that is dropped keeps its number.
   date or a number of days).
 - **QUA-5** A finding has a lifecycle: open, fixed, false positive, accepted
   risk with an expiry date; decisions are attributed and audited.
+- **QUA-6** A finding explains its rule: why it matters, a non-compliant and
+  a compliant example, and, where the engine provides one, a suggested fix.
+- **QUA-7** A code smell that is acceptable in its context can be dismissed
+  with a reason: for one occurrence from the interface, or for a file or a
+  path pattern in the project's policy file. A suppression written in the
+  code with the engine's own syntax is honored and reported. Dismissing is a
+  permission, and dismissed findings stay visible and audited.
 
 ### Security
 
@@ -159,10 +169,18 @@ Identifiers are stable: a requirement that is dropped keeps its number.
   repository, within the limits the upper levels allow.
 - **POL-4** Exemptions are possible, with a reason, an author and an expiry
   date, and are audited.
+- **POL-5** From a finding, a developer can ask for its rule to be
+  re-evaluated: its severity, its parameters or its presence in the policy.
+  The request reaches the role that manages the policy where the rule is
+  set, is decided with a reason, and is kept and audited.
 - **PRF-1** Panoptic comments on pull requests and reports a status that can
   block the merge: on GitHub first, then GitLab and Azure DevOps.
 - **PRF-2** The same evaluation is available to any pipeline as the exit code
   of the scanner.
+- **PRF-3** Feedback on a pull request combines a status check, one summary
+  comment kept up to date, and comments on the changed lines, with the
+  rule's explanation and a suggested fix where one exists. Which of these
+  are used is configurable per scope.
 
 ### Portfolio and dashboards
 
@@ -181,6 +199,46 @@ Identifiers are stable: a requirement that is dropped keeps its number.
 - **PFO-6** Delivery metrics (deployment frequency, lead time for changes,
   change failure rate, time to restore) are computed from the deployment
   pipelines.
+
+### Technology framework and architecture dossier
+
+- **TEC-1** A technology framework states what projects are expected to use.
+  It is written by the roles that hold the right to (architects, typically),
+  attached to a node of the organization tree and inherited downward, and
+  versioned: a version is drafted, then published.
+- **TEC-2** A framework defines zones of three kinds: environments (for
+  example development, production), trust zones (for example exposed to the
+  Internet, internal, restricted) and administration zones.
+- **TEC-3** In each zone, a technology, or a range of its versions, has one
+  status: recommended, discouraged, forbidden, by exemption (allowed only
+  with an architect's exemption) or experimental (allowed outside production,
+  or with an exemption). Technologies come from a catalog fed by the
+  inventory and completed by hand for what no analysis detects.
+- **TEC-4** An exemption is asked for by a project and granted or refused by
+  an architect, for one technology in one zone, with a reason and an expiry
+  date; it is audited.
+- **TEC-5** A published version of the framework is what new projects are
+  expected to respect. Projects that existed before it are measured against
+  it too, and the measure tells the two apart.
+- **TEC-6** A project states the zones each of its parts is deployed in.
+  Panoptic compares the technologies it found and those the project declared
+  with the framework, lists the gaps, and computes a compliance measure that
+  rolls up along the organization tree like any other (PFO-2).
+- **TEC-7** A project team can submit a standardized architecture dossier: a
+  structured file in a format Panoptic publishes, versioned in the repository
+  or sent through the API, or the same content entered as a form for a
+  project that has no repository yet. It holds the technology stack, the
+  zones and the hosting, the data and their classification, the external
+  interfaces, and the non-functional requirements.
+- **TEC-8** A submitted dossier gets an immediate automatic comparison with
+  the framework, then a review by an architect: comments, exemptions granted
+  or refused, and an opinion (favorable, favorable with reservations,
+  unfavorable) that is dated and audited.
+- **TEC-9** Once the project has code, Panoptic shows the differences between
+  what the dossier declared and what the analysis found.
+- **TEC-10** A policy can use the framework, for example to fail a pull
+  request that introduces a forbidden technology. The default policy does
+  not.
 
 ### Access control
 
@@ -272,8 +330,9 @@ Identifiers are stable: a requirement that is dropped keeps its number.
 
 ## Decisions of the framing
 
-Taken by the product owner on 2026-12-21. Those that are costly to reverse
-have a decision record.
+Taken by the product owner on 2026-12-21 (D01 to D23) and on 2026-12-22
+(D24 to D44, when the first functional scope was specified). Those that are
+costly to reverse have a decision record.
 
 | # | Subject | Decision | Record |
 | --- | --- | --- | --- |
@@ -300,20 +359,44 @@ have a decision record.
 | D21 | Compliance frameworks | ISO/IEC 27001, OWASP and CWE, European regulation, PCI DSS and SOC 2 | |
 | D22 | Additional indicators | Obsolescence, repository health scorecards, hotspots and knowledge risk, delivery metrics | |
 | D23 | SBOM storage | Panoptic's own model, with an optional Dependency-Track connector | [0006](adr/0006-own-inventory-model.md) |
+| D24 | Local development | Aspire: one command starts the server, the interface, PostgreSQL and an identity provider. Production deliverables stay docker-compose and Helm | |
+| D25 | Interface components | Mantine | |
+| D26 | Roles | Predefined roles, and custom roles from the first version of access control (M02) | [0008](adr/0008-access-control-model.md) |
+| D27 | Identity providers | Keycloak in the automated tests and the demonstration setup; a configuration guide for Microsoft Entra ID | |
+| D28 | Placing repositories in the tree | Mapping rules first, then the owner the descriptor declares, then a manual move; what no rule places waits in an "Unassigned" node only administrators see | |
+| D29 | Repositories and projects | Many-to-many from the start: one project per repository by default, a project can group repositories, a repository can hold several projects by path | |
+| D30 | Engine isolation | Engines are bundled in the worker and scanner images and run as confined child processes; running them as Kubernetes Jobs is added with the Helm chart (M12) | [0010](adr/0010-engine-isolation.md) |
+| D31 | Project descriptor | Backstage's `catalog-info.yaml` with `panoptic.io/*` annotations (was assumption A1) | [0009](adr/0009-project-descriptor.md) |
+| D32 | Languages of the first scope | Every language of LNG-1 gets dedicated rules in M06; none is postponed | |
+| D33 | Language-native linters | In the project's pipeline through the scanner, and also on the server for those that need no build | [0005](adr/0005-hybrid-analysis-execution.md) |
+| D34 | License detection depth | Licenses declared by packages by default; full-text detection (ScanCode) on demand, per project or per policy | |
+| D35 | Pull request feedback | A status check, a summary comment, comments on lines (configurable), with explanations and suggested fixes (PRF-3, QUA-6) | |
+| D36 | Default policy | Blocking on new code: a blocker or critical finding, a secret, a critical or high vulnerability that has a fix, coverage under 80 % or duplication over 3 %. Existing code is measured without blocking | |
+| D37 | New code, by default | On a pull request, the difference with the target branch; on the main branch, since the previous version, or the last 30 days when there is none | |
+| D38 | Dashboards of the first scope | One predefined dashboard per audience, with filters, comparison and export, plus saved and shared views | |
+| D39 | Dismissing findings, questioning rules | Acceptable code smells can be dismissed (QUA-7); developers can ask the policy's managers to re-evaluate a rule (POL-5) | |
+| D40 | Source code, rules, accessibility, copyleft engines | Assumptions A2, A4, A5 and A6 confirmed as written below | |
+| D41 | Technology framework | Architects define, per zone (environment, trust zone, administration zone), the status of each technology: recommended, discouraged, forbidden, by exemption, experimental. Projects are compared with it and their compliance is measured (TEC-1 to TEC-6) | |
+| D42 | Architecture dossier | A standardized, structured file, versioned or sent by API, or a form for a project without a repository; it holds the stack, the zones and hosting, the data, the external interfaces and the non-functional requirements (TEC-7) | |
+| D43 | Review of a dossier | Automatic comparison with the framework, then an architect's review ending in an opinion (TEC-8) | |
+| D44 | Place of the framework in the roadmap | A milestone of its own, M09, right after the first functional scope | |
 
 ## Assumptions to confirm
 
-Not asked during the framing; taken as defaults until the product owner says
-otherwise.
+Taken as defaults during the framing. The product owner confirmed A1, A2,
+A4, A5 and A6 on 2026-12-22; A3 is still to confirm.
 
 | # | Assumption |
 | --- | --- |
-| A1 | A project is described in the repository with a Backstage `catalog-info.yaml`, extended by `panoptic.io/*` annotations, rather than a new format ([ADR 0009](adr/0009-project-descriptor.md), proposed) |
-| A2 | Panoptic does not keep source code beyond an analysis. It keeps the excerpts around findings, which form a restricted class of data (ACL-3) |
-| A3 | The history of analyses is kept to draw trends; the retention period is configurable |
-| A4 | The static analysis rules that ship are a pack curated by the project, because no maintained rule set may be redistributed ([benchmark](benchmark.md#rule-content-is-the-gap)); users can load their own rules |
-| A5 | The interface targets current evergreen browsers and WCAG 2.2 level AA |
-| A6 | The default image contains engines under copyleft licenses run as separate executables; whether a variant without them is needed is an open question of the roadmap |
+| A1 | Confirmed (D31). A project is described in the repository with a Backstage `catalog-info.yaml`, extended by `panoptic.io/*` annotations, rather than a new format ([ADR 0009](adr/0009-project-descriptor.md)) |
+| A2 | Confirmed. Panoptic does not keep source code beyond an analysis. It keeps the excerpts around findings, which form a restricted class of data (ACL-3) |
+| A3 | To confirm. The history of analyses is kept to draw trends; the retention period is configurable |
+| A4 | Confirmed. The static analysis rules that ship are a pack curated by the project, because no maintained rule set may be redistributed ([benchmark](benchmark.md#rule-content-is-the-gap)); users can load their own rules |
+| A5 | Confirmed. The interface targets current evergreen browsers and WCAG 2.2 level AA |
+| A6 | Confirmed. The default image contains engines under copyleft licenses run as separate executables; whether a variant without them is needed is an open question of the roadmap |
+| A7 | To confirm. The technology framework is inherited along the organization tree like policies: a subsidiary can make the group's framework stricter or complete it, not relax it (TEC-1) |
+| A8 | To confirm. Compliance with the framework is a measure; blocking a pull request on a forbidden technology is a condition a policy can add, absent from the default policy (TEC-10) |
+| A9 | To confirm. Panoptic shows the differences between the dossier and what the analysis found (TEC-9), which nobody asked for explicitly |
 
 ## Out of scope for now
 

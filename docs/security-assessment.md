@@ -2,7 +2,7 @@
 
 The most likely and most damaging security problems for this project, and
 what addresses each. Reviewed at each minor release and whenever a new kind of
-component or external interface is added. Last review: 2026-12-21.
+component or external interface is added. Last review: 2026-12-22.
 
 The repository holds no application code yet. The threats to the repository
 itself (1 to 6) are addressed today; the threats to the software (7 to 14)
@@ -28,14 +28,14 @@ the organization at once, and a foothold in its pipelines.
 | 4 | Leaked credentials | Low, high | No secret exists in the repository today; gitleaks; secret scanning with push protection |
 | 5 | Workflow injection through pull request metadata | Low, high | No `pull_request_target`; untrusted values through `env:` only; zizmor |
 | 6 | A vulnerability reported but left unfixed | Low, medium | Private vulnerability reporting, 14-day first answer, 90-day coordinated disclosure (SECURITY.md) |
-| 7 | A hostile repository attacks the engine that analyzes it (crafted files, symbolic links, Git configuration) and through it the worker | High, high | *Planned (M04)*: each engine in its own sandbox, non-root, read-only input, no credentials, no network unless a knowledge base needs it, resource and time limits; clone with hooks and external transports disabled |
+| 7 | A hostile repository attacks the engine that analyzes it (crafted files, symbolic links, Git configuration) and through it the worker | High, high | *Planned (M04)*: each engine in its own sandbox, non-root, read-only input, no credentials, no network unless a knowledge base needs it, resource and time limits; clone with hooks and external transports disabled; the project's code is never built or run on the server ([ADR 0010](adr/0010-engine-isolation.md)) |
 | 8 | A compromised or backdoored engine release | Medium, high | *Planned (M04)*: engines pinned by digest, provenance verified, mirrored, adopted days after release; the sandbox of threat 7 limits what a bad engine can reach ([ADR 0002](adr/0002-license-and-third-party-engines.md), [ADR 0004](adr/0004-orchestrate-engines-and-normalize.md)) |
 | 9 | A user reads data outside their rights, directly or through an aggregate, a search or an export | Medium, high | *Planned (M02)*: rights enforced in the data access layer, aggregates computed over visible data only, an access test for every feature that reads data, an audit log ([ADR 0008](adr/0008-access-control-model.md)) |
 | 10 | Theft of the credentials Panoptic holds for source platforms | Low, high | *Planned (M03)*: GitHub App with short-lived installation tokens and the narrowest permissions; credentials encrypted at rest; never handed to an engine |
 | 11 | Detected secrets and code excerpts leak through Panoptic | Medium, high | *Planned (M06)*: secrets stored masked, never in logs, comments or notifications; excerpts are a restricted class of data |
 | 12 | Forged results: a pipeline token pushes results for another project, or hides findings | Medium, medium | *Planned (M04)*: tokens bound to one project or node; results tied to a revision; server-side scans as an independent source |
-| 13 | Server-side request forgery through configurable URLs (webhooks, mirrors, identity provider, ticket trackers) | Medium, medium | *Planned (M15)*: outbound requests through an allow list, private address ranges refused by default |
-| 14 | Code sent to a language model provider, or instructions hidden in analyzed content steering the model | Medium, medium | *Planned (M19)*: AI features off by default, provider chosen by the administrator, a local model supported; model output never triggers an action by itself |
+| 13 | Server-side request forgery through configurable URLs (webhooks, mirrors, identity provider, ticket trackers) | Medium, medium | *Planned (M16)*: outbound requests through an allow list, private address ranges refused by default |
+| 14 | Code sent to a language model provider, or instructions hidden in analyzed content steering the model | Medium, medium | *Planned (M20)*: AI features off by default, provider chosen by the administrator, a local model supported; model output never triggers an action by itself |
 
 ## Attack surface and critical paths
 
@@ -51,6 +51,7 @@ Every way untrusted input reaches code that runs with someone's privileges.
 | Analyzed repositories (*planned*) | Arbitrary files and history | An engine in a sandbox | Threat 7 |
 | Imported reports: SARIF, SBOM, coverage, graphs (*planned*) | Files produced outside Panoptic | The server | Size limits, schema validation, parsers that resolve no external reference |
 | Webhooks from source platforms (*planned*) | HTTP requests from the network | The server | Signature verified before the body is parsed |
+| Files that steer Panoptic: project descriptors, policy files, architecture dossiers (*planned, M03, M07, M09*) | YAML written by whoever can push to a repository | The server | Parsers guarded against oversized documents and alias expansion; schema validation; the policy file is read from the target branch, so a pull request cannot relax its own gate; a dossier decides nothing by itself |
 | Uploaded diagrams and files (*planned*) | Images, PDF, draw.io, SVG | The browser of whoever views them | Served with a restrictive content type and content security policy, never inline as HTML |
 
 ## Residual risks

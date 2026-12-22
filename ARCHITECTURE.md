@@ -59,8 +59,8 @@ flowchart LR
 | API server | The only door to the data: REST API, access control, policy evaluation, ingestion of results, webhooks. Serves the web interface |
 | Web interface | Single-page application: dashboards, project pages, administration |
 | Analysis workers | Take jobs from a queue, clone repositories, run engines, send results to the API. Scale separately from the server |
-| Scanner | The same engine runner as the workers, packaged for a pipeline: runs engines on the checked-out code, evaluates the policy, comments on the pull request, pushes results |
-| Engine runner | The library shared by workers and scanner: starts an engine as a separate process or container, with no credentials and no network unless it needs a knowledge base, and reads its report |
+| Scanner | The same engine runner as the workers, packaged for a pipeline: runs engines on the checked-out code, pushes results and returns the server's verdict as its exit code |
+| Engine runner | The library shared by workers and scanner: starts an engine as a confined child process, with no credentials and no network unless it needs a knowledge base, and reads its report ([ADR 0010](docs/adr/0010-engine-isolation.md)) |
 | Engines | Third-party executables, pinned by digest: SBOM generators, vulnerability matchers, static analyzers, secret and configuration scanners |
 | Knowledge bases | Vulnerability data, license data, end-of-life dates, rule packs. Reached through a mirror, or loaded by hand in an isolated network |
 | PostgreSQL | The only database: organization tree, projects, components, findings, policies, rights, history |
@@ -73,9 +73,10 @@ flowchart LR
 | Anonymous | Nothing but reach the sign-in page |
 | User | Read the projects and classes of data their roles allow; triage findings where permitted |
 | Project or scope administrator | Manage projects, policies and rights below a node of the organization tree |
+| Architect | Publish the technology framework of a node, grant exemptions to it, review architecture dossiers |
 | Instance administrator | Configure the instance: identity provider, source platforms, engines, knowledge bases |
 | Pipeline token | Push results and read the policy verdict for one project or one node |
-| Source platform | Send webhooks; receive comments and statuses |
+| Source platform | Send webhooks; receive checks, comments and statuses |
 | Engine | Read the code it is given and write a report. It holds no credential and reaches nothing else |
 
 ## External interfaces
@@ -93,11 +94,15 @@ flowchart LR
 ## Data model in one paragraph
 
 A tenant owns an organization tree whose leaves are projects. A project maps
-to one or more repositories and has analyses, each tied to a revision. An
+to one or more repositories, or to a path of one, and has analyses, each tied
+to a revision. An
 analysis produces components (the inventory, with their dependency graph and
 licenses) and findings (with a stable fingerprint, a location and a
 lifecycle). Policies attach to any node and are inherited. Rights attach to
-any node, are inherited, and are split by class of data.
+any node, are inherited, and are split by class of data. A technology
+framework attaches to any node, is inherited, and gives each technology a
+status per zone; a project is compared with it through its inventory and its
+architecture dossier.
 
 ## Layout
 
