@@ -13,9 +13,6 @@ export default defineConfig({
       "/api": process.env.PANOPTIC_SERVER_URL ?? "http://localhost:5096",
     },
   },
-  // A GitHub Pages project site is served under /<repository>/: the deployment
-  // workflow sets VITE_BASE_PATH. Everything else serves the app at the root.
-  base: process.env.VITE_BASE_PATH ?? "/",
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],

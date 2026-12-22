@@ -35,6 +35,11 @@ internal static class WebInterface
     {
         endpoints.MapFallback(ServePageAsync).ExcludeFromDescription();
 
+        // The page by its file name too: an endpoint wins over the static
+        // file, which would answer the page with its nonce placeholder.
+        endpoints.MapMethods($"/{IndexFile}", [HttpMethods.Get, HttpMethods.Head], ServePageAsync)
+            .ExcludeFromDescription();
+
         return endpoints;
     }
 

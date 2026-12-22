@@ -10,25 +10,29 @@ namespace Panoptic.ArchitectureTests;
 /// </summary>
 public static class TenantOwnership
 {
-    /// <summary>Lists the entity types of a model whose table has no tenant identifier.</summary>
+    /// <summary>Lists the tables of a model that have no tenant identifier.</summary>
     /// <param name="model">The model of a module's database context.</param>
     /// <returns>One sentence per table without a tenant identifier; empty when every table has one.</returns>
     public static IReadOnlyList<string> FindViolations(IReadOnlyModel model)
     {
         ArgumentNullException.ThrowIfNull(model);
 
+        // The table decides, not the type: an entity that derives from
+        // TenantOwned and ignores the property, or an owned collection in a
+        // table of its own, has no tenant column whatever its base type says.
         return
         [
             .. model.GetEntityTypes()
-                .Where(entity => !entity.IsOwned() && !HasTenantIdentifier(entity))
-                .Select(entity =>
-                    $"{entity.ClrType.Name} (table {entity.GetSchemaQualifiedTableName()}) has no tenant identifier: " +
+                .GroupBy(entity => entity.GetSchemaQualifiedTableName() ?? entity.Name, StringComparer.Ordinal)
+                .Where(table => !table.Any(HasTenantIdentifier))
+                .Select(table =>
+                    $"{table.First().ClrType.Name} (table {table.Key}) has no tenant identifier: " +
                     $"derive it from {nameof(TenantOwned)}."),
         ];
     }
 
-    // The tenants table itself is the one exception: its key is the tenant identifier.
+    // A mapped column of type TenantId: the property TenantOwned gives, or the
+    // key of the tenants table itself. The type cannot be null, so neither can the column.
     private static bool HasTenantIdentifier(IReadOnlyEntityType entity) =>
-        typeof(TenantOwned).IsAssignableFrom(entity.ClrType)
-        || entity.FindPrimaryKey() is { Properties: [{ ClrType: var key }] } && key == typeof(TenantId);
+        entity.GetProperties().Any(property => property.ClrType == typeof(TenantId));
 }

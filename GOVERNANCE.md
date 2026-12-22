@@ -45,7 +45,9 @@ use, installed only on the repositories they serve.
   `main`; never in repository secrets, files, issues or logs. gitleaks and
   push protection refuse a commit that contains one.
 - **Access**: only the jobs that need a secret run in its environment, and no
-  job that installs or builds third-party code holds one.
+  job that builds or tests the product holds one. The `publish` job of
+  `release.yml` installs the release tooling (semantic-release) from its lock
+  file, without install scripts, and runs it with the release App's token.
 - **Preference**: no long-lived secret when an alternative exists (OIDC,
   trusted publishing, short-lived GitHub App tokens minted per run).
 - **Rotation**: GitHub App private keys and API tokens are rotated every

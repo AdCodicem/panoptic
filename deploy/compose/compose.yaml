@@ -3,7 +3,7 @@
 #   docker compose --file deploy/compose/compose.yaml up --detach --wait
 #
 # then open http://localhost:8080. See deploy/compose/README.md for the
-# settings, upgrades and backups.
+# settings and upgrades.
 #
 # There is no default password: the first start generates one for the
 # database and keeps it in the `panoptic-secrets` volume, which only these
@@ -89,7 +89,9 @@ services:
       - /tmp
       - /var/run/postgresql
     healthcheck:
-      test: ["CMD", "pg_isready", "--username", "panoptic", "--dbname", "panoptic"]
+      # Over TCP: the server that initializes a new data directory answers
+      # on the socket only, and is not the one the migrations will reach.
+      test: ["CMD", "pg_isready", "--host", "127.0.0.1", "--username", "panoptic", "--dbname", "panoptic"]
       interval: 5s
       timeout: 3s
       retries: 20

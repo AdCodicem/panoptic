@@ -67,7 +67,8 @@ coverage reports to Codecov.
 
 - Pull request titles are Conventional Commits, because the squash commit
   decides the next version (`.releaserc.json`: `feat` a minor, `fix` and
-  `perf` a patch, a breaking change a minor while in 0.x, the rest nothing).
+  `perf` a patch, a breaking change a minor while in 0.x, `docs(readme)`,
+  `build(pack)` and a revert of a commit a patch, the rest nothing).
 - Every commit is signed off (`git commit -s`): the `dco` job of `ci.yml`
   fails a pull request with an unsigned commit.
 - Never bump a version or write a changelog by hand: semantic-release owns
@@ -241,7 +242,8 @@ deploy/compose/               the Docker Compose deployment, with its README
   end-to-end tests with
   `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium`. The session's
   Node.js may be older than `.nvmrc`.
-- `scripts/latest_versions.py --write` can raise an npm version published
+- `scripts/latest_versions.py --write` of the `/repo:init` skill (the script
+  is not in this repository) can raise an npm version published
   less than a day ago: pnpm then refuses the lock file, or adds a
   `minimumReleaseAgeExclude` entry to `pnpm-workspace.yaml`. Revert both and
   let Renovate bring the version later. It and `eslint --fix` can also leave the

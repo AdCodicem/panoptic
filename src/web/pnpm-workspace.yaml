@@ -11,7 +11,7 @@
 trustPolicy: no-downgrade
 
 # Install scripts allowed to run, reviewed one by one (pnpm approve-builds). Empty:
-# tsdown, Vite and Vitest need none.
+# Vite and Vitest need none.
 allowBuilds: {}
 
 # A monorepo lists its packages here:

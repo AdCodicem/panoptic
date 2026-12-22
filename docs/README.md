@@ -20,6 +20,7 @@ is built that way.
 | [Decision records](adr/0001-record-architecture-decisions.md) | The decisions that are hard to reverse, one record each |
 | [Security assessment](security-assessment.md) | The threats, the attack surface and what addresses each |
 | [Milestone review](milestone-review.md) | How a milestone is reviewed before it closes |
+| [Milestone reviews](reviews/M01.md) | The findings of each review, their refutation and their outcome |
 
 To install Panoptic, to report a vulnerability or to contribute, start from
 the [repository](../README.md).

@@ -31,8 +31,7 @@ concurrency:
 
 jobs:
   # Job ids are prefixed by module (dotnet-build, web-test, container-scan) and
-  # every job is listed in gate.needs. The container jobs arrive with the next
-  # slices of milestone M01 (docs/milestones/M01.md).
+  # every job is listed in gate.needs.
 
   dotnet-format:
     name: dotnet format

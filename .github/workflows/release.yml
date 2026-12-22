@@ -69,7 +69,7 @@ jobs:
           NEXT_VERSION: ${{ steps.version.outputs.next_version }}
         run: |
           if [ -z "$RELEASE_TYPE" ]; then
-            echo "Nothing to release since $LAST_TAG: no feat, fix, perf or breaking commit." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "Nothing to release since $LAST_TAG: no commit that releases (CONTRIBUTING.md)." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           {
@@ -163,11 +163,19 @@ jobs:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           PACKED_VERSION: ${{ needs.plan.outputs.next_version }}
 
+      # semantic-release exits with 0 when it releases nothing (main moved
+      # since the dispatch, for one): without a release for this version,
+      # this step fails and nothing is pushed.
       - name: Is the release still a draft?
         id: draft
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: echo "draft=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')" >> "$GITHUB_OUTPUT"
+        run: |
+          if ! draft="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')"; then
+            echo "::error::No release $TAG: semantic-release released nothing. Dispatch release.yml again from main."
+            exit 1
+          fi
+          echo "draft=$draft" >> "$GITHUB_OUTPUT"
 
       # The bytes verify built, scanned and started, under the version's tags.
       - name: Push the image
