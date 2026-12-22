@@ -22,4 +22,14 @@ desktop.ini
 node_modules/
 dist/
 
-# Ecosystem modules append their sections below.
+
+# .NET build output
+bin/
+obj/
+artifacts/
+*.user
+*.suo
+.vs/
+TestResults/
+*.trx
+BenchmarkDotNet.Artifacts/

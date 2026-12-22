@@ -29,4 +29,13 @@ pnpm-lock.yaml linguist-generated
 package-lock.json linguist-generated
 uv.lock linguist-generated
 
-# Ecosystem modules append their lines below.
+
+# Visual Studio rewrites a .sln with CRLF line endings: keep them, or every save
+# shows a whole-file diff. (.slnx is XML and keeps LF.)
+*.sln text eol=crlf
+
+# Binary artifacts that may be committed as test data
+*.dll binary
+*.exe binary
+*.nupkg binary
+*.snupkg binary
