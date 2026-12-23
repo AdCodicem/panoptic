@@ -214,8 +214,8 @@ what the analysis missed.
 ## Open questions
 
 Neither planned nor excluded. Each has a discussion in the Ideas category,
-opened by a manual run of the Tracking workflow; real use is what moves one
-into a milestone.
+which the Tracking workflow opens once the question is on `main`; real use is
+what moves one into a milestone.
 
 | Subject | What would trigger it |
 |---------|-----------------------|
