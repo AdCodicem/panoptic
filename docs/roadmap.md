@@ -87,11 +87,13 @@ and tested against it ([ADR 0008](adr/0008-access-control-model.md)).
 
 **Goal**: an administrator connects GitHub, repositories are discovered and mapped to projects made of building blocks, existing projects are brought in bulk, a project without a repository is declared by hand, and rights can mirror repository access.
 **Specification**: [M03](milestones/M03.md).
-**Covers**: INT-1 (GitHub cloud and Enterprise Server), INT-7, OPS-12 (server), ACL-4, USR-8 (GitHub), BLK-1, BLK-3 and BLK-4 (declared), BLK-5, BLK-6, PFO-8, the project descriptor ([ADR 0009](adr/0009-project-descriptor.md)).
+**Covers**: INT-1 (GitHub cloud and Enterprise Server), INT-7, OPS-12 (server), ACL-4, USR-8 (GitHub), BLK-1, BLK-3 and BLK-4 (declared), BLK-5, BLK-6, PFO-8, PFO-9, the project descriptor ([ADR 0009](adr/0009-project-descriptor.md)).
 A project is made of building blocks, publishes services to the others and
 may have no repository at all
 ([ADR 0017](adr/0017-building-blocks-and-published-services.md)). The model
-comes first because every later result is attached to it.
+comes first because every later result is attached to it. So do the settings
+inherited along the organization tree, which every later policy and default
+value uses.
 
 ## M04 — Analysis pipeline and scanner
 
@@ -134,7 +136,7 @@ scope, and the language-native linters.
 
 **Goal**: architects define, zone by zone and version after version, the technologies projects are expected to use, compare two versions before publishing one, and every project is measured against the framework in force.
 **Specification**: [M09](milestones/M09.md).
-**Covers**: TEC-1 to TEC-6, TEC-10 (technologies), TEC-11 to TEC-16.
+**Covers**: TEC-1 to TEC-6, TEC-10 (technologies), TEC-11 to TEC-16, TEC-23 and TEC-24 (exemptions).
 The architecture dossier and the approval of projects follow at once, in M23.
 
 ## M10 — Isolated networks and knowledge-base updates
@@ -218,7 +220,7 @@ what the analysis missed.
 
 **Goal**: a team submits a standardized architecture dossier and gets feedback before it builds, an architect approves a project against given versions of the technology framework, and everyone sees ahead of time what is about to make an approved project obsolete.
 **Specification**: [M23](milestones/M23.md).
-**Covers**: TEC-7, TEC-8, TEC-9, TEC-10 (approval), TEC-17 to TEC-22.
+**Covers**: TEC-7, TEC-8, TEC-9, TEC-10 (approval), TEC-17 to TEC-24.
 Comes right after M09, which it completes.
 
 ## Open questions

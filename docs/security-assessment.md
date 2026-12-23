@@ -7,7 +7,7 @@ component or external interface is added. Last review: 2026-12-23.
 The repository holds the walking skeleton of M01: a server that reads no
 business data yet, one screen, one table, an image and a Compose deployment.
 The threats to the repository itself (1 to 6) are addressed today; the
-threats to the software (7 to 15) are design constraints, each with the
+threats to the software (7 to 16) are design constraints, each with the
 milestone that has to implement its controls. A control marked *planned* does
 not exist yet. The adversarial review of M01 is in
 [reviews/M01.md](reviews/M01.md).
@@ -40,6 +40,7 @@ the organization at once, and a foothold in its pipelines.
 | 13 | Server-side request forgery through configurable URLs (source platform connections, webhooks, mirrors, identity provider, ticket trackers) | Medium, medium | *Planned (M03)*: the address of a connection, often an internal host, is set by an instance administrator only, audited, and is the only host that connection's requests reach. *Planned (M16)*: other outbound requests through an allow list, private address ranges refused by default |
 | 14 | Code sent to a language model provider, or instructions hidden in analyzed content steering the model | Medium, medium | *Planned (M20)*: AI features off by default, provider chosen by the administrator, a local model supported; model output never triggers an action by itself |
 | 15 | A stolen session or personal API token acts with its owner's rights | Medium, high | *Planned (M02)*: the browser holds a session cookie and never a token; a user sees and ends their sessions; personal tokens are stored hashed, shown once, always expire, carry their owner's rights or less, are revoked by the owner or an administrator, die with the owner's account, and can be turned off for the instance |
+| 16 | A project is made to look approved: an abused bypass, a forged import, a requirement lowered below what the group asks | Medium, medium | *Planned (M03, M09, M23)*: the bypass is a permission of its own, held by no predefined role, needs a reason, is shown with the decision, told to those bypassed and counted; it never covers a gap; an imported decision follows the same rules and says who imported it; a setting is overridden within the bound the upper level left; the audit log records each |
 
 ## Attack surface and critical paths
 
