@@ -97,7 +97,10 @@ flowchart LR
 A tenant owns an organization tree whose leaves are projects. A project is made
 of building blocks (what runs, and what holds its data), publishes services
 and consumes those of other projects
-([ADR 0017](docs/adr/0017-building-blocks-and-published-services.md)). It maps
+([ADR 0017](docs/adr/0017-building-blocks-and-published-services.md)). These
+elements and their relations are ordinary tables, a relation being one row per
+source that states it
+([ADR 0019](docs/adr/0019-map-stored-in-relational-tables.md)). A project maps
 to any number of repositories, or to a path of one. Without a repository, it
 is known by what is declared about it; with one, it has analyses, each tied to
 a revision. An analysis produces components (the inventory, with their

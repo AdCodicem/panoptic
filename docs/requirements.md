@@ -574,8 +574,8 @@ Taken by the product owner on 2026-12-21 (D01 to D23) and on 2026-12-22
 user account and the connections to source platforms were specified, and D60
 to D70, when the application and infrastructure map was framed), then on
 2026-12-23 (D71 to D87, when the versions of the technology framework and the
-approval of projects were framed). Those that are costly to reverse have a
-decision record.
+approval of projects were framed, and D88, when the storage of the map was
+decided). Those that are costly to reverse have a decision record.
 
 | # | Subject | Decision | Record |
 | --- | --- | --- | --- |
@@ -666,6 +666,7 @@ decision record.
 | D85 | Architects' authority | Inherited down the tree, like any role: an architect of the group has it on every project of its subsidiaries. A setting says how many different architects have to agree, one by default; a second one, for exemptions, follows it until it is set (TEC-17, TEC-23) | |
 | D86 | Settings along the tree | Every policy, rule and default value is set at any level, inherited, and overridden below within the bound the upper level leaves: locked, stricter only, or free. It extends D11 and D46 to everything but what the whole instance shares, retention, AI and the names of the criticality levels included. Never retroactive on a decision already taken (PFO-9) | |
 | D87 | Refusal and bypass | A refusal blocks until its author lifts it. A dedicated permission bypasses missing agreements, a refusal or the higher level, with a reason, and never a gap; those bypassed are told (TEC-23, TEC-24) | |
+| D88 | Storage of the map | Ordinary PostgreSQL tables, without a graph database or extension: one table per kind of element, and one row per relation and per source that states it. A relation may be limited to one environment; only the present is stored (D66); a relation set aside stays so when an analysis finds it again | [0019](adr/0019-map-stored-in-relational-tables.md) |
 
 ## Assumptions of the framing
 
