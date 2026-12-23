@@ -5,7 +5,9 @@ name: Tracking
 # roadmap, a specification or the label list on main brings the milestones and labels back in
 # line. The "Blocked by" and "Blocks" lines of issue bodies are the reference for GitHub's
 # dependencies between issues: every issue a collaborator opens or edits, and every run, brings
-# them in line. The discussions for the roadmap's open questions are opened only on request.
+# them in line. An open question of the roadmap that has no discussion in Ideas gets one, by the
+# same runs as the milestones: discussions are matched by title and never edited or closed, so
+# rewording a question's subject opens a second one.
 on:
   push:
     branches: [main]
@@ -18,11 +20,6 @@ on:
   issues:
     types: [opened, edited]
   workflow_dispatch:
-    inputs:
-      discussions:
-        description: Also open a discussion in Ideas for each open question of the roadmap that has none
-        type: boolean
-        default: false
 
 permissions: {}
 
@@ -72,17 +69,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/sync_tracking.py --apply dependencies
 
-  # Remove this job and the workflow_dispatch input when Discussions are off.
+  # A group of its own: in the group of the milestones, this job could take the place of a pending
+  # mirror job, whose run would then be lost. Remove this job when Discussions are off.
   discussions:
     name: Discussions for the open questions
-    if: github.event_name == 'workflow_dispatch' && inputs.discussions
+    if: github.event_name != 'issues'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
       discussions: write
     concurrency:
-      group: tracking
+      group: tracking-discussions
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -163,6 +163,10 @@ coverage reports to Codecov.
   mirrors it to GitHub. Change the roadmap or a specification in
   `docs/milestones/`, never a milestone or a label on GitHub, because the next
   run puts it back.
+- A row added to the roadmap's open questions opens a public discussion in
+  Ideas once merged. Reword a subject only if needed: discussions are matched
+  by title, so a new wording opens a second one, and the first is closed by
+  hand.
 - Labels come from `.github/labels.json`: `slice` for a slice of the milestone
   the issue is filed under, `debt` for a defect or missing piece recorded
   rather than fixed on the way, `review` for a milestone review or a finding it
