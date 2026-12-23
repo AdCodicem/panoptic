@@ -44,10 +44,11 @@ For each project, and rolled up along the organization tree:
 - **Policies**: quality gates inherited from the group down to the project,
   feedback on pull requests (GitHub, GitLab, Azure DevOps), compliance
   reports.
-- **Technology framework**: architects state, zone by zone, which
-  technologies are recommended, discouraged or forbidden; projects are
-  measured against it, and a team can submit an architecture dossier for
-  early feedback.
+- **Technology framework**: architects state, zone by zone and version after
+  version, which technologies are recommended, discouraged or forbidden, and
+  under which conditions; projects are measured against it, approved from an
+  architecture dossier or in bulk, and alerts say ahead of time what is about
+  to become obsolete.
 - **Access control**: every user sees only what their roles allow.
 
 Languages and formats in scope: C#, Java, JavaScript, TypeScript, PHP, SQL

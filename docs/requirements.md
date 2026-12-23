@@ -45,7 +45,11 @@ dashboards.
 | Finding | One problem reported by an engine or an imported report, normalized, with a stable fingerprint |
 | Component | One element of a project's inventory: a package, a container image, an operating system, a runtime. A Backstage Component is something else: it describes a building block |
 | Policy | A set of rules a scope must respect, inherited down the organization tree |
-| Technology framework | What architects expect projects to use: for each zone, the status of each technology |
+| Technology framework | What architects expect projects to use: for each zone, the status of each technology. It is versioned, and each level of the organization tree can have its own |
+| Transition | The time during which the previous version of a framework is still accepted, once a new one is published |
+| Exemption | A permission to depart from a rule, or from the technology framework, for a stated reason and until a stated date |
+| Approval | The decision, by one or several architects, that a project respects given versions of the technology framework, its exemptions included |
+| Setting | A policy, a rule or a default value a level of the organization tree can set. The levels below inherit it, or override it when they are allowed to |
 | Zone | A place a project runs in, as the framework names it: an environment, a trust zone or an administration zone |
 | Architecture dossier | A standardized description a project team submits: its stack, zones, data, external interfaces and non-functional requirements |
 | Connection | A configured link to one instance of a source platform, in the cloud or self-hosted: its address, its credentials and what it discovers there |
@@ -276,28 +280,52 @@ Identifiers are stable: a requirement that is dropped keeps its number.
   instance can rename. The team declares it in the descriptor or the
   interface; an architect or an administrator of the scope can correct it, and
   every change is audited. Dashboards filter on it.
+- **PFO-8** Existing projects are brought in bulk, when Panoptic is installed
+  or later: from a CSV file, through the API, or by selecting discovered
+  repositories, with their place in the tree and what is known of them. An
+  import is previewed, reports its errors line by line, and can be run again
+  without creating duplicates.
+- **PFO-9** Every policy, rule and default value is a setting of the
+  organization tree. Any level can set it and the levels below inherit it;
+  the level that sets it says whether they must leave it as it is, may make it
+  stricter, or may change it freely. Each value shows the level it comes from,
+  and every change is audited. A decision already taken keeps the settings of
+  the day it was taken. Only what the whole instance shares is set once: the
+  identity provider, connections, engines, knowledge bases, AI assistance, the
+  retention of the history and the names of the criticality levels.
 
 ### Technology framework and architecture dossier
 
 - **TEC-1** A technology framework states what projects are expected to use.
   It is written by the roles that hold the right to (architects, typically),
   attached to a node of the organization tree and inherited downward, and
-  versioned: a version is drafted, then published. Each entry says what
-  lower levels may do with it: nothing, make it stricter, or change it
-  freely; lower levels can always add zones and technologies of their own.
+  versioned: a version is drafted, then published, and a published version
+  never changes. Each entry says what lower levels may do with it: nothing,
+  make it stricter, or change it freely; lower levels can always add zones
+  and technologies of their own.
 - **TEC-2** A framework defines zones of three kinds: environments (for
   example development, production), trust zones (for example exposed to the
   Internet, internal, restricted) and administration zones.
 - **TEC-3** In each zone, a technology, or a range of its versions, has one
   status: recommended, discouraged, forbidden, by exemption (allowed only
   with an architect's exemption) or experimental (allowed outside production,
-  or with an exemption). Technologies come from a catalog fed by the
-  inventory and completed by hand for what no analysis detects.
-- **TEC-4** An exemption is asked for by a project and granted or refused by
-  an architect, for one technology in one zone, with a reason and an expiry
-  date; it is audited.
-- **TEC-5** A published version of the framework is what new projects are
-  expected to respect. Projects that existed before it are measured against
+  or with an exemption). Discouraged means allowed with a warning, unless the
+  framework says that it needs an exemption. Technologies come from a catalog
+  fed by the inventory and completed by hand for what no analysis detects.
+- **TEC-4** An exemption is asked for by a project, for one technology or a
+  range of its versions, in one or several zones, for the whole project or
+  for some of its building blocks. It carries a reason, an expiry date, the
+  commitment to come back into the framework, the compensating measures and a
+  named owner. It is granted or refused by architects with authority on the
+  project, one of them at least with authority at the level that wrote the
+  entry. When only that higher level decided, the architects below are told
+  and can contest with a reason: the exemption stays in force, and the higher
+  level has to answer by keeping, changing or withdrawing it. Its longest
+  duration is a setting (PFO-9); renewing it is a new decision with its own
+  reason, and the number of renewals is shown. A new version of the framework
+  leaves it in force until it expires. Every step is audited.
+- **TEC-5** The latest published version of the framework is what a new
+  project has to respect. Projects that existed before it are measured against
   it too, and the measure tells the two apart.
 - **TEC-6** A project states the zones each of its building blocks is deployed
   in. Panoptic compares the technologies it found and those the project
@@ -309,17 +337,92 @@ Identifiers are stable: a requirement that is dropped keeps its number.
   project that has no repository, or none yet. It holds the technology stack,
   the zones and the hosting, the data and their classification, the external
   interfaces, and the non-functional requirements.
-- **TEC-8** A submitted dossier gets an immediate automatic comparison with
-  the framework, then a review by an architect: comments, exemptions granted
-  or refused, and an opinion (favorable, favorable with reservations,
-  unfavorable) that is dated and audited.
+- **TEC-8** A team asks for the approval of its project by submitting its
+  dossier. The comparison with the framework gives an automatic opinion at
+  once; the architects with authority on the project then decide (TEC-23):
+  comments, exemptions granted or refused, and an approval or a refusal, with
+  a reason, dated and audited.
 - **TEC-9** Once the project has code, Panoptic shows the differences between
-  what the dossier declared and what the analysis found, and an opinion given
-  on a dossier the code no longer matches is marked as outdated.
+  what the dossier declared and what the analysis found, and what changed
+  since the project was approved. A change that creates no gap leaves the
+  approval in place, and an architect can reopen it.
 - **TEC-10** A policy can use the framework, for example to fail a pull
-  request that introduces a forbidden technology. The default policy does
-  not; the condition is set at any level of the tree and inherited with
-  bounds, like every other policy condition (POL-2).
+  request that introduces a forbidden technology, or one on a project that is
+  not approved. The default policy does neither; the condition is set at any
+  level of the tree and inherited with bounds, like every other policy
+  condition (POL-2).
+- **TEC-11** Publishing a version of the framework sets the date until which
+  the previous one is still accepted. After that date the previous version is
+  withdrawn, and the approvals given against it are obsolete. Each level of
+  the tree publishes at its own pace: an approval names the version of every
+  framework that applied to the project, and becomes obsolete as soon as one
+  of them is withdrawn.
+- **TEC-12** An entry can announce its next statuses with their dates, for
+  example recommended, then discouraged from one date and forbidden from
+  another, without a new version of the framework.
+- **TEC-13** The status of a technology can depend on a condition: one status
+  where it holds, another elsewhere, for example recommended on Windows and
+  forbidden otherwise. A condition bears on the technical environment
+  (operating system, processor architecture, hosting), on the presence or
+  absence of another technology, on the nature of the project (criticality,
+  classification of its data, type of building block, new or existing), or on
+  a requirement in free text that a person confirms.
+- **TEC-14** A condition Panoptic cannot evaluate is "to confirm": neither in
+  order nor a gap, until the team answers and an architect confirms. What an
+  analysis found wins over what was declared; the difference is shown, and
+  the team can contest it with a reason.
+- **TEC-15** Two versions of a framework can be compared, a draft included,
+  and so can the frameworks of two nodes. The comparison lists the
+  technologies, zones, statuses, dates, version ranges and conditions added,
+  removed or changed, says whether each change is stricter or looser, and
+  names the projects, among those the reader may see, that it would put out
+  of order or back in order.
+- **TEC-16** A framework is written in the interface, as a matrix of
+  technologies by zones. It can be exported to a structured file and imported
+  from one, and Panoptic can propose a first draft from the technologies
+  already in use.
+- **TEC-17** An approval covers the whole project, against the latest
+  published version of each framework that applies to it. It cannot be given
+  while a gap has no exemption or a condition is to confirm. An architect's
+  authority comes from their role on a node and is inherited by every project
+  below it (ACL-2). An architect can start the approval of any project they
+  have authority on, without a dossier.
+- **TEC-18** An approval is suspended as soon as one of its exemptions expires
+  or a gap appears with the versions it was given against, whether the project
+  changed or a date of the framework was reached, and comes back once the gap
+  is corrected or exempted. How long an approval is valid is a setting
+  (PFO-9), which can depend on the business criticality; there is no limit by
+  default.
+- **TEC-19** When a version is published, Panoptic lists the approved projects
+  it creates no gap for, and an architect moves them to it in one action. The
+  others are corrected or exempted before the previous version is withdrawn.
+- **TEC-20** Projects that existed before Panoptic are approved in bulk: an
+  architect grants, in one action, exemptions that share a reason and an
+  expiry date, then approves. Approvals and exemptions given outside Panoptic
+  can be imported with their date, their author and their reason, and are
+  checked against the framework like any other.
+- **TEC-21** Alerts announce what will make a project obsolete: the withdrawal
+  of a version it is approved against, a dated change of status of one of its
+  technologies, the expiry of an exemption or of its approval, and the end of
+  support of a technology, whatever the framework says of it (INV-4). They are
+  raised 180, 90, 30 and 7 days ahead and on the day, steps that are a setting
+  (PFO-9). A suspension raises one at once.
+- **TEC-22** The state of its approval is shown on a project, and the share of
+  approved projects rolls up along the organization tree. A pipeline can ask
+  for that state, through the scanner or the API, and refuse to deploy.
+  Approvals and exemptions form a register, with its history, that can be
+  exported for an audit.
+- **TEC-23** How many different architects have to agree is a setting (PFO-9):
+  one number for approvals, one by default, and one for exemptions, which
+  follows the first until a level sets it. Both hold for decisions taken in
+  bulk or imported. A refusal, with its reason, blocks the request until its
+  author lifts it.
+- **TEC-24** A permission of its own lets some architects bypass, with a
+  reason, the agreements still missing, a refusal, or the agreement of the
+  level that wrote an entry. It never lets a project be approved with a gap
+  that has no exemption, or with a condition to confirm. The bypass and its
+  reason are shown with the decision, the architects bypassed are told, and
+  dashboards count bypasses.
 
 ### Access control
 
@@ -469,8 +572,10 @@ Identifiers are stable: a requirement that is dropped keeps its number.
 Taken by the product owner on 2026-12-21 (D01 to D23) and on 2026-12-22
 (D24 to D55, when the first functional scope, the technology framework, the
 user account and the connections to source platforms were specified, and D60
-to D70, when the application and infrastructure map was framed). Those that
-are costly to reverse have a decision record.
+to D70, when the application and infrastructure map was framed), then on
+2026-12-23 (D71 to D87, when the versions of the technology framework and the
+approval of projects were framed). Those that are costly to reverse have a
+decision record.
 
 | # | Subject | Decision | Record |
 | --- | --- | --- | --- |
@@ -516,12 +621,12 @@ are costly to reverse have a decision record.
 | D40 | Source code, rules, accessibility, copyleft engines | Assumptions A2, A4, A5 and A6 confirmed as written below | |
 | D41 | Technology framework | Architects define, per zone (environment, trust zone, administration zone), the status of each technology: recommended, discouraged, forbidden, by exemption, experimental. Projects are compared with it and their compliance is measured (TEC-1 to TEC-6) | |
 | D42 | Architecture dossier | A standardized, structured file, versioned or sent by API, or a form for a project without a repository; it holds the stack, the zones and hosting, the data, the external interfaces and the non-functional requirements (TEC-7) | |
-| D43 | Review of a dossier | Automatic comparison with the framework, then an architect's review ending in an opinion (TEC-8) | |
+| D43 | Review of a dossier | Automatic comparison with the framework, then an architect's review (TEC-8). The review ended in an opinion; it now ends in an approval (D75) | |
 | D44 | Place of the framework in the roadmap | A milestone of its own, M09, right after the first functional scope | |
 | D45 | History of measures (A3) | One point a day for a year, then one a week, then one a month, kept without limit; an administrator can change each period | |
 | D46 | Inheritance of the technology framework (A7) | Bounds set by the upper level, entry by entry, as for policies: locked, stricter only, or free. Lower levels add zones and technologies of their own | |
 | D47 | Blocking on the technology framework (A8) | Compliance is a measure. Failing a pull request on a forbidden technology is a policy condition, absent from the default policy, that each level of the tree can set within the bounds of POL-2 | |
-| D48 | Dossier against analysis (A9) | Differences are shown, and an opinion on a dossier the code no longer matches is marked as outdated | |
+| D48 | Dossier against analysis (A9) | Differences are shown. An opinion on a dossier the code no longer matches was marked as outdated; an approval is now suspended by a gap, and only by a gap (D76) | |
 | D49 | User account | Every user manages their own account: language, theme and time zone, default dashboard and scope, notification preferences, their rights, sessions and sign-ins, linked accounts, personal API tokens, export and deletion of their personal data (USR-1 to USR-10) | |
 | D50 | Source of the profile | Name, email address and picture come from the identity provider, read-only in Panoptic and refreshed at each sign-in | |
 | D51 | Personal API tokens | Allowed for a user's own scripts, with the owner's rights or less; pipelines keep project and node tokens (ACL-6) | |
@@ -544,6 +649,23 @@ are costly to reverse have a decision record.
 | D68 | Business criticality | Declared per project, corrected by an architect or an administrator of the scope, on a scale of four levels an instance can rename | |
 | D69 | Place of the map in the roadmap | Building blocks from M03; a first map of projects, blocks and declared relations in M08, which joins the first functional scope (completes D13); services and infrastructure discovered in M14; the full map in M22. No milestone is renumbered | |
 | D70 | Projects without a repository | A project may have no repository and rest on declarations only; it is a project like any other, from M03. What needs code to be measured is shown as not measured | [0017](adr/0017-building-blocks-and-published-services.md) |
+| D71 | Versions of the framework | A published version never changes. Publishing one sets the end of the transition during which the previous one is still accepted; a new project is approved against the latest only. Each level publishes at its own pace, and an approval names the version of each. What a new version of the group locks no longer counts in the subsidiary, except, until the end of the transition, for the projects approved before (TEC-5, TEC-11) | |
+| D72 | Dated statuses | An entry can carry its next statuses with their dates, so that an alert comes months ahead (TEC-12) | |
+| D73 | Conditions | A status can depend on the technical environment, on other technologies, on the nature of the project or on a requirement in free text. What cannot be evaluated is to confirm and holds back the approval; the analysis wins over the declaration (TEC-13, TEC-14) | |
+| D74 | Comparing versions | Content and effect on projects, between two versions, a draft and a version, or two nodes (TEC-15) | |
+| D75 | Approval of a project | One act, which replaces the opinion of D43: an automatic opinion, then an architect's decision on the whole project. No gap without an exemption: a reservation is an exemption with its commitment and its date. A team supplies a dossier; an architect can approve without one, on their own initiative (TEC-8, TEC-17). How many architects have to agree: D85; refusal and bypass: D87 | |
+| D76 | Life of an approval | Suspended at once by an expired exemption or a new gap; kept, with what changed shown, by a change that creates none; valid without limit unless a level sets one (TEC-9, TEC-18) | |
+| D77 | Discouraged technologies | Allowed with a warning by default; whether they need an exemption is part of a version of the framework, so that it changes with a transition (TEC-3) | |
+| D78 | Exemptions to the framework | For a whole project or some of its building blocks. Granted with the agreement of the level that wrote the entry, whose architect can decide alone; the levels below are then told and can contest. Limited in duration by a setting, renewable without limit, and kept when a version is published (TEC-4) | |
+| D79 | Moving to a new version | In bulk, by an architect, for the projects it creates no gap for (TEC-19) | |
+| D80 | Projects that existed before Panoptic | Imported in bulk (CSV, API, discovered repositories), then approved in bulk with exemptions that share a reason and a date; approvals given elsewhere can be imported (PFO-8, TEC-20) | |
+| D81 | What an approval is for | Shown and rolled up, a policy condition absent from the default policy, a check before a deployment, an exportable register (TEC-10, TEC-22) | |
+| D82 | Obsolescence alerts | Four triggers, with steps each level can change; in the interface first (M23), sent outside by M16; the end of support comes with M15 (TEC-21) | |
+| D83 | Writing a framework | In the interface, by a structured file, and from a first draft made of the technologies in use. Not from a Git repository (TEC-16) | |
+| D84 | Place in the roadmap | M09 keeps the framework: versions, conditions, comparison, compliance and exemptions. M23, right after it, takes the dossier, the approval and the alerts. The import of projects and the settings of the tree join M03. No milestone is renumbered (completes D44) | |
+| D85 | Architects' authority | Inherited down the tree, like any role: an architect of the group has it on every project of its subsidiaries. A setting says how many different architects have to agree, one by default; a second one, for exemptions, follows it until it is set (TEC-17, TEC-23) | |
+| D86 | Settings along the tree | Every policy, rule and default value is set at any level, inherited, and overridden below within the bound the upper level leaves: locked, stricter only, or free. It extends D11 and D46 to everything but what the whole instance shares, retention, AI and the names of the criticality levels included. Never retroactive on a decision already taken (PFO-9) | |
+| D87 | Refusal and bypass | A refusal blocks until its author lifts it. A dedicated permission bypasses missing agreements, a refusal or the higher level, with a reason, and never a gap; those bypassed are told (TEC-23, TEC-24) | |
 
 ## Assumptions of the framing
 
@@ -560,7 +682,7 @@ replaced all of them on 2026-12-22; none is left to confirm.
 | A6 | Confirmed. The default image contains engines under copyleft licenses run as separate executables; whether a variant without them is needed is an open question of the roadmap |
 | A7 | Replaced (D46). The assumption was that a subsidiary could only make the group's framework stricter or complete it; the group now sets, entry by entry, what lower levels may do (TEC-1) |
 | A8 | Confirmed (D47). Compliance with the framework is a measure; blocking a pull request on a forbidden technology is a condition a policy can add, absent from the default policy (TEC-10) |
-| A9 | Confirmed (D48). Panoptic shows the differences between the dossier and what the analysis found (TEC-9) |
+| A9 | Confirmed (D48, made precise by D76). Panoptic shows the differences between the dossier and what the analysis found (TEC-9) |
 
 ## Out of scope for now
 

@@ -113,6 +113,10 @@ coverage reports to Codecov.
 - Every feature that stores personal data declares it in the personal-data
   registry of M02, so that a user's export and the deletion of their account
   cover it (USR-10 of `docs/requirements.md`).
+- Every policy, rule and default value is a setting of the organization tree,
+  inherited and overridden within bounds, because subsidiaries differ: never a
+  constant, nor an instance-wide option outside the list of PFO-9
+  (`docs/requirements.md`).
 - Every table that holds business data carries a tenant identifier
   (`docs/adr/0007-single-tenant-first-tenant-ready-model.md`): derive the
   entity from `TenantOwned`, or `TenantOwnershipTests` fails.

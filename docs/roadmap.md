@@ -33,31 +33,33 @@ without a specification carries an estimate.
 | M06 | Code quality and security findings | L | M04 | to do |
 | M07 | Policies, gates and pull request feedback | L | M05, M06 | to do |
 | M08 | Portfolio dashboards | L | M05, M06 | to do |
-| M09 | Technology framework and architecture dossier | L | M07, M08 | to do |
+| M09 | Technology framework | L | M07, M08 | to do |
 | M10 | Isolated networks and knowledge-base updates | M | M05 | to do |
 | M11 | GitLab and Azure DevOps | L | M07 | to do |
 | M12 | Kubernetes scale-out | L | M08 | to do |
 | M13 | Architecture diagrams and code graph | L | M08 | to do |
-| M14 | External systems, services and infrastructure | L | M09, M13 | to do |
-| M15 | Obsolescence, scorecards and hotspots | M | M08 | to do |
-| M16 | Notifications, tickets and exports | L | M07 | to do |
+| M14 | External systems, services and infrastructure | L | M09, M13, M23 | to do |
+| M15 | Obsolescence, scorecards and hotspots | M | M08, M23 | to do |
+| M16 | Notifications, tickets and exports | L | M07, M23 | to do |
 | M17 | Compliance reports | L | M07, M15 | to do |
 | M18 | Dynamic analysis orchestration | M | M06 | to do |
 | M19 | Delivery metrics | M | M11 | to do |
 | M20 | Optional AI assistance | M | M08 | to do |
 | M21 | Multi-tenant hosting | XL | M12 | to do |
 | M22 | Application and infrastructure map | L | M14, M15 | to do |
+| M23 | Architecture dossier and project approval | L | M09 | to do |
 
 A row's *Depends on* names the milestones whose deliverables it builds on. The
 state is `to do`, `in progress` or `done`. A number identifies a milestone and
-never changes, so it says nothing of the order: M22 can start as soon as M14
-and M15 are done.
+never changes, so it says nothing of the order: M23 comes right after M09, and
+M22 can start as soon as M14 and M15 are done.
 
 M01 to M08 are the **first functional scope**: one instance, connected to
 GitHub, that inventories, analyzes and gates projects and shows the portfolio
 to people with different rights, with a first map of its projects and their
 relations. Everything after M08 widens it, starting with the technology
-framework (M09). The requirement identifiers below
+framework (M09) and the approval of projects against it (M23). The requirement
+identifiers below
 (`INV-1`, `ACL-2`, ...) are those of the [requirements](requirements.md).
 
 ---
@@ -83,13 +85,15 @@ and tested against it ([ADR 0008](adr/0008-access-control-model.md)).
 
 ## M03 — Source platforms: GitHub
 
-**Goal**: an administrator connects GitHub, repositories are discovered and mapped to projects made of building blocks, a project without a repository is declared by hand, and rights can mirror repository access.
+**Goal**: an administrator connects GitHub, repositories are discovered and mapped to projects made of building blocks, existing projects are brought in bulk, a project without a repository is declared by hand, and rights can mirror repository access.
 **Specification**: [M03](milestones/M03.md).
-**Covers**: INT-1 (GitHub cloud and Enterprise Server), INT-7, OPS-12 (server), ACL-4, USR-8 (GitHub), BLK-1, BLK-3 and BLK-4 (declared), BLK-5, BLK-6, the project descriptor ([ADR 0009](adr/0009-project-descriptor.md)).
+**Covers**: INT-1 (GitHub cloud and Enterprise Server), INT-7, OPS-12 (server), ACL-4, USR-8 (GitHub), BLK-1, BLK-3 and BLK-4 (declared), BLK-5, BLK-6, PFO-8, PFO-9, the project descriptor ([ADR 0009](adr/0009-project-descriptor.md)).
 A project is made of building blocks, publishes services to the others and
 may have no repository at all
 ([ADR 0017](adr/0017-building-blocks-and-published-services.md)). The model
-comes first because every later result is attached to it.
+comes first because every later result is attached to it. So do the settings
+inherited along the organization tree, which every later policy and default
+value uses.
 
 ## M04 — Analysis pipeline and scanner
 
@@ -128,11 +132,12 @@ scope, and the language-native linters.
 **Specification**: [M08](milestones/M08.md).
 **Covers**: PFO-2, PFO-3, PFO-7, USR-4, MAP-1 and REL-6 (first version), ACL-9 (services and their consumers).
 
-## M09 — Technology framework and architecture dossier
+## M09 — Technology framework
 
-**Goal**: architects define, zone by zone, the technologies projects are expected to use, every project is measured against that framework, and a team gets feedback on a standardized architecture dossier before it builds.
+**Goal**: architects define, zone by zone and version after version, the technologies projects are expected to use, compare two versions before publishing one, and every project is measured against the framework in force.
 **Specification**: [M09](milestones/M09.md).
-**Covers**: TEC-1 to TEC-10.
+**Covers**: TEC-1 to TEC-6, TEC-10 (technologies), TEC-11 to TEC-16, TEC-23 and TEC-24 (exemptions).
+The architecture dossier and the approval of projects follow at once, in M23.
 
 ## M10 — Isolated networks and knowledge-base updates
 
@@ -168,12 +173,12 @@ infrastructure in the code. Trust zones come from the technology framework
 ## M15 — Obsolescence, scorecards and hotspots
 
 **Goal**: the portfolio shows which components reach their end of support, how mature each repository is, and where the code is both complex, often changed and known by one person.
-**Covers**: INV-4, PFO-4, PFO-5.
+**Covers**: INV-4, PFO-4, PFO-5, TEC-21 (end of support).
 
 ## M16 — Notifications, tickets and exports
 
 **Goal**: events reach people where they work (webhooks, Slack, Microsoft Teams, email, tickets), and data leaves Panoptic in standard formats.
-**Covers**: INT-2 (webhooks), INT-3, INT-4, INT-5, INT-6, USR-5.
+**Covers**: INT-2 (webhooks), INT-3, INT-4, INT-5, INT-6, USR-5, TEC-21 (sent outside).
 
 ## M17 — Compliance reports
 
@@ -210,6 +215,13 @@ continuous zoom, grouping by organization, functional domain or zone, one
 environment at a time, layers (health and security, obsolescence, technology
 compliance, criticality), impact, paths and anomalies, and the completion of
 what the analysis missed.
+
+## M23 — Architecture dossier and project approval
+
+**Goal**: a team submits a standardized architecture dossier and gets feedback before it builds, an architect approves a project against given versions of the technology framework, and everyone sees ahead of time what is about to make an approved project obsolete.
+**Specification**: [M23](milestones/M23.md).
+**Covers**: TEC-7, TEC-8, TEC-9, TEC-10 (approval), TEC-17 to TEC-24.
+Comes right after M09, which it completes.
 
 ## Open questions
 

@@ -74,9 +74,9 @@ flowchart LR
 | Anonymous | Nothing but reach the sign-in page |
 | User | Read the projects and classes of data their roles allow; triage findings where permitted; manage their own account (preferences, sessions, personal API tokens, personal data) |
 | Project or scope administrator | Manage projects, policies and rights below a node of the organization tree |
-| Architect | Publish the technology framework of a node, grant exemptions to it, review architecture dossiers |
+| Architect | Publish the technology framework of a node, grant exemptions to it, review architecture dossiers, approve projects, for every project below the node of their role; with a permission of its own, bypass the agreements of other architects |
 | Instance administrator | Configure the instance: identity provider, source platforms, engines, knowledge bases |
-| Pipeline token | Push results and read the policy verdict for one project or one node |
+| Pipeline token | Push results, read the policy verdict and the state of the approval, for one project or one node |
 | Source platform | Send webhooks; receive checks, comments and statuses |
 | Engine | Read the code it is given and write a report. It holds no credential and reaches nothing else |
 
@@ -104,13 +104,16 @@ a revision. An analysis produces components (the inventory, with their
 dependency graph and licenses) and findings (with a stable fingerprint, a
 location and a lifecycle), each attached to a building block or to the project
 itself. Policies attach to any node, down to a building block, and are
-inherited. Rights attach to any node, are inherited, and are split by class of
+inherited, as is every other rule or default value, within the bounds the
+upper level sets. Rights attach to any node, are inherited, and are split by class of
 data; a right on a trust zone shows the services exposed in it and nothing of
 the projects behind them
 ([ADR 0018](docs/adr/0018-visibility-across-projects.md)). A technology
-framework attaches to any node, is inherited, and gives each technology a
-status per zone; a project is compared with it through its inventory and its
-architecture dossier.
+framework attaches to any node, is inherited and versioned, and gives each
+technology a status per zone, which can depend on a condition and change on a
+date; a project is compared with it through its inventory and its architecture
+dossier. An approval ties a project to the version of each framework that
+applied to it, and to the exemptions it rests on.
 
 ## Layout
 
