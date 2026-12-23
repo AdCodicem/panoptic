@@ -4,7 +4,7 @@ Date: 2026-12-23
 
 ## Status
 
-Proposed. Completes
+Accepted. Completes
 [ADR 0017](0017-building-blocks-and-published-services.md), which chose what
 the map is made of without saying how it is stored.
 
@@ -58,6 +58,10 @@ Two other graphs exist in the product: the dependencies of a project's
 components (DEP-1, M05) and the graph of its code (DEP-3, M13). They are
 larger, they are read one project at a time, and each is designed by its
 milestone.
+
+The product owner settled three points on 2026-12-23: a relation may be
+limited to one environment, the past of the map is not kept, and a relation
+set aside stays so when an analysis finds it again.
 
 ## Decision
 
@@ -137,17 +141,6 @@ tables do not meet, a new record says so.
 - A property graph of SQL/PGQ is defined over existing tables. Adopting it
   later, once a supported PostgreSQL has it with paths of variable length,
   adds a definition and changes no table.
-
-## Open points
-
-To settle before this record is accepted; this section then goes away.
-
-1. Whether a relation between two projects can differ from one environment
-   to the next. Proposed above: it can name one, and holds in all otherwise.
-2. Whether the past of the map is kept from the first day, so that a view at
-   a past date stays possible. Proposed above: no, as D66 excludes that view.
-3. Whether a relation set aside stays so when an analysis finds it again.
-   Proposed above: yes.
 
 ## Rejected alternatives
 
