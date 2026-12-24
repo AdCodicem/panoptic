@@ -3,17 +3,19 @@
 [![ci](https://github.com/AdCodicem/panoptic/actions/workflows/ci.yml/badge.svg)](https://github.com/AdCodicem/panoptic/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/AdCodicem/panoptic/graph/badge.svg)](https://codecov.io/gh/AdCodicem/panoptic)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/AdCodicem/panoptic/badge)](https://scorecard.dev/viewer/?uri=github.com/AdCodicem/panoptic)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18669/badge)](https://www.bestpractices.dev/projects/18669)
 [![License](https://img.shields.io/github/license/AdCodicem/panoptic)](LICENSE)
 
 Panoptic is a self-hosted platform that gives an IT department one view of its
 whole portfolio of software projects, across a company and its subsidiaries:
 architecture, technologies, licenses, code quality and security.
 
-> **Status: walking skeleton in progress.** No release exists yet: Panoptic is
-> installed from source. The repository holds the competitive benchmark, the
-> requirements, the decisions taken so far, the roadmap, and the server and
-> web interface that milestone [M01](docs/milestones/M01.md) is turning into
-> a first runnable version: today they answer their health and their version.
+> **Status: walking skeleton.** The
+> [releases](https://github.com/AdCodicem/panoptic/releases) install and run,
+> but analyze nothing yet: the server and the web interface answer their
+> health and their version. The repository also holds the competitive
+> benchmark, the requirements, the decisions taken so far and the
+> [roadmap](docs/roadmap.md) of what comes next.
 
 ## Why
 
@@ -59,9 +61,8 @@ The full list, with the decisions behind it, is in the
 
 ## Install
 
-No release exists yet, so there is no image to pull: for now Panoptic is
-installed from source ([from a release](#from-a-release) once there is one). With Docker and its Compose plugin, from a clone of
-this repository:
+With Docker and its Compose plugin, from a clone of this repository (to run a
+published image instead of building one, see [From a release](#from-a-release)):
 
 ```bash
 docker compose --file deploy/compose/compose.yaml up --detach --wait

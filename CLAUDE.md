@@ -189,9 +189,9 @@ coverage reports to Codecov.
 ## OpenSSF claims: keep them true
 
 The project aims at the OpenSSF Best Practices badge at the passing level and
-at OSPS Baseline level 2. It is not registered on bestpractices.dev yet, so
-there is no project ID and no badge in the README. Level 3 is out of reach
-with a single maintainer (OSPS-QA-07.01).
+at OSPS Baseline level 2. It is project 18669 on bestpractices.dev
+(<https://www.bestpractices.dev/projects/18669>), and the README shows its
+badge. Level 3 is out of reach with a single maintainer (OSPS-QA-07.01).
 
 Every change that touches what a claim rests on updates its evidence in the
 same pull request:
