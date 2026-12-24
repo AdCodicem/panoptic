@@ -1,7 +1,8 @@
 #!/bin/bash
-# Cloud sessions of Claude Code only: install pre-commit's git hook, so that a
-# commit runs the hooks lint.yml runs in CI. A workstation runs
-# `pre-commit install` once per clone instead.
+# Cloud sessions of Claude Code only: make a person the author of the commits
+# and sign them off in their name, then install pre-commit's git hook, so that
+# a commit runs the hooks lint.yml runs in CI. A workstation has its own Git
+# identity and runs `pre-commit install` once per clone instead.
 set -euo pipefail
 
 if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
@@ -9,6 +10,22 @@ if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
 fi
 
 cd "${CLAUDE_PROJECT_DIR:-.}"
+
+# The author comes from GIT_AUTHOR_NAME and GIT_AUTHOR_EMAIL, which Git reads
+# itself: each person sets them in their cloud environment, because this
+# repository is public and must not sign anyone off as someone else. The
+# committer stays Claude, whose key signs the session's commits.
+hooks=$(git rev-parse --git-path hooks)
+mkdir -p "$hooks"
+install -m 755 .claude/hooks/commit-msg "$hooks/commit-msg"
+if [[ $(git var GIT_AUTHOR_IDENT) == *"<noreply@anthropic.com>"* ]]; then
+  # The output of this hook is context for Claude.
+  echo "This session's commits would be authored by Claude, and the DCO check of" \
+    "ci.yml refuses them. Before the first commit, tell the user to set" \
+    "GIT_AUTHOR_NAME and GIT_AUTHOR_EMAIL, their own name and email, in the" \
+    "environment variables of this cloud environment (CONTRIBUTING.md, \"Sign" \
+    "off your commits\"). Never pick an identity for them."
+fi
 
 # The pre-commit version lint.yml pins, in a virtual environment of its own:
 # the system Python may refuse packages installed outside one.

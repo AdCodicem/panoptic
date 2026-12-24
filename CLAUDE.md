@@ -70,8 +70,10 @@ coverage reports to Codecov.
   decides the next version (`.releaserc.json`: `feat` a minor, `fix` and
   `perf` a patch, a breaking change a minor while in 0.x, a revert of a
   commit a patch, the rest nothing).
-- Every commit is signed off (`git commit -s`): the `dco` job of `ci.yml`
-  fails a pull request with an unsigned commit.
+- Every commit is signed off (`git commit -s`) by the person who is its
+  author: the `dco` job of `ci.yml` fails a pull request with an unsigned
+  commit, or with one authored or signed off by Claude, which cannot certify
+  the DCO.
 - Never bump a version or write a changelog by hand: semantic-release owns
   both (`CHANGELOG.md`, the tags). The version lives in tags only; the image
   build stamps it (`--build-arg VERSION`).
@@ -237,6 +239,11 @@ deploy/compose/               the Docker Compose deployment, with its README
   no MDX, no JSX. A new folder of `docs/` gets a `_category_.json`.
 - `npm audit` in `docs/website` must stay at zero: Docusaurus pins old
   transitive packages, fixed with `overrides` in its `package.json`.
+- A cloud session commits as Claude unless its environment sets
+  `GIT_AUTHOR_NAME` and `GIT_AUTHOR_EMAIL`: ask the user for them, never pick
+  an identity. The committer stays Claude, whose key signs the commits, and
+  the `commit-msg` hook of `.claude/hooks/` puts the sign-off in the author's
+  name.
 - A cloud session has no Docker: start a local PostgreSQL and set
   `PANOPTIC_TEST_POSTGRES` and `ConnectionStrings__panoptic` (the AppHost,
   its test and the end-to-end tests use the latter), or the integration tests

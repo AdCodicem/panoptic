@@ -549,10 +549,12 @@ jobs:
           token: "" # offline: nothing is asked of GitHub
 
   # Developer Certificate of Origin: every commit of a pull request carries a
-  # Signed-off-by trailer matching its author (CONTRIBUTING.md). Commits
-  # authored by GitHub Apps (Renovate, the release App) and merge commits are
-  # exempt; on pushes there is nothing to check, and the job succeeds so the
-  # gate passes.
+  # Signed-off-by trailer matching its author (CONTRIBUTING.md), who is a
+  # person: a commit authored or signed off by Claude is refused, because an
+  # assistant cannot certify the DCO and the squash commit copies the sign-offs
+  # of the branch. Commits authored by GitHub Apps (Renovate, the release App)
+  # and merge commits are exempt; on pushes there is nothing to check, and the
+  # job succeeds so the gate passes.
   dco:
     name: DCO
     runs-on: ubuntu-latest
@@ -570,18 +572,23 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+          CLAUDE: noreply@anthropic.com
         run: |
           missing=0
           for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
             email="$(git log -1 --format=%ae "$sha")"
             case "$email" in *"[bot]@users.noreply.github.com") continue ;; esac
-            if ! git log -1 --format='%(trailers:key=Signed-off-by,valueonly)' "$sha" | grep -qF "<$email>"; then
+            signoffs="$(git log -1 --format='%(trailers:key=Signed-off-by,valueonly)' "$sha")"
+            if [ "${email,,}" = "$CLAUDE" ] || [[ "${signoffs,,}" == *"<$CLAUDE>"* ]]; then
+              echo "::error::$(git log -1 --format='%h %s' "$sha"): authored or signed off by Claude, which cannot certify the DCO"
+              missing=1
+            elif ! grep -qF "<$email>" <<<"$signoffs"; then
               echo "::error::$(git log -1 --format='%h %s' "$sha"): no Signed-off-by for <$email>"
               missing=1
             fi
           done
           if [ "$missing" -ne 0 ]; then
-            echo "Sign off with 'git commit -s'; fix a branch with 'git rebase --signoff origin/main' then push --force-with-lease."
+            echo "Sign off your own commits with 'git commit -s'. CONTRIBUTING.md, 'Sign off your commits', says how to fix a branch and how to commit with an assistant."
             exit 1
           fi
 

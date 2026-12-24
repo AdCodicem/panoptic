@@ -129,6 +129,27 @@ git push --force-with-lease
 Commits made by the project's GitHub Apps (Renovate, the release App) are
 exempt; merges made in GitHub's interface are signed off by GitHub.
 
+An assistant cannot certify the DCO: you do, for what it wrote with you. Be
+the author of the commit and sign it off yourself; a `Co-Authored-By` line may
+name the assistant. The `DCO` check refuses a commit authored or signed off by
+Claude. In a cloud session of Claude Code, set your identity once in the
+[environment variables](https://code.claude.com/docs/en/cloud-environments#set-environment-variables)
+of your cloud environment, with the email address you want to show publicly:
+
+```text
+GIT_AUTHOR_NAME=Your Name
+GIT_AUTHOR_EMAIL=you@example.com
+```
+
+`git commit -s` then signs off in your name
+(`.claude/hooks/session-start.sh`). To take over the commits of a branch that
+Claude authored, from such a session:
+
+```bash
+git rebase --exec 'git commit --amend --no-edit --reset-author -s' origin/main
+git push --force-with-lease
+```
+
 ## Pull requests
 
 1. Branch from `main`.
