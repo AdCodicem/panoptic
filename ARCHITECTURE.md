@@ -1,7 +1,7 @@
 # Architecture
 
 The target shape of Panoptic. **Most of what is described here is not built
-yet**: milestone [M01](docs/milestones/M01.md) is laying the skeleton, and the
+yet**: milestone [M01](docs/milestones/M01.md) laid the skeleton, and the
 [Layout](#layout) section says what exists today. This page is the map the
 milestones follow, updated by the pull request that makes any part of it real
 or different. The reasons behind each choice are in the

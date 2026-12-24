@@ -5,8 +5,8 @@ Thank you for considering a contribution. This project follows GitHub Flow:
 change lands through a pull request that is squash-merged.
 
 The project is at an early stage: milestone
-[M01](docs/milestones/M01.md) is laying the skeleton of the application, and
-nothing is released yet. The most useful contributions today are
+[M01](docs/milestones/M01.md) laid the skeleton of the application, which is
+released but analyzes nothing yet. The most useful contributions today are
 corrections to the [benchmark](docs/benchmark.md), challenges to the
 [requirements](docs/requirements.md) and the [decision records](docs/adr/),
 and answers to the [roadmap](docs/roadmap.md)'s open questions.
