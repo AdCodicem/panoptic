@@ -1,0 +1,20 @@
+#!/bin/bash
+# Git's commit-msg hook in the cloud sessions of Claude Code, installed by
+# session-start.sh. `git commit -s` signs off as the committer, which is Claude
+# there; the Developer Certificate of Origin is certified by a person, the
+# author of the commit. Without a person as the author it changes nothing, and
+# the `dco` job of ci.yml refuses the commit.
+set -euo pipefail
+
+claude='noreply@anthropic.com'
+author=$(git var GIT_AUTHOR_IDENT)
+author=${author%>*}'>' # without the date
+
+if [[ $author == *"<$claude>" ]] || ! grep -qi "^Signed-off-by:.*<$claude>" "$1"; then
+  exit 0
+fi
+
+message=$(grep -vi "^Signed-off-by:.*<$claude>" "$1")
+printf '%s\n' "$message" > "$1"
+git interpret-trailers --in-place --if-exists addIfDifferent \
+  --trailer "Signed-off-by: $author" "$1"
