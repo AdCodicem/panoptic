@@ -44,7 +44,7 @@ repos:
     hooks:
       - id: actionlint
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: v1.33.1
+    rev: v1.34.0
     hooks:
       - id: zizmor
   # Ecosystem modules add their hooks below (formatters, linters).
